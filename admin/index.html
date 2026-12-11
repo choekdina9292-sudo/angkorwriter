@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>ស្មេរអង្គរ Admin</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm back-office for one author
+   IDEA the bookshop's stock ledger: rows of books and recordings, each with its state at a glance
+   PICTURE the list itself, covers as thumbnails, published switches down the right edge
+   COLOUR brand navy ground, gold for actions, green/grey state chips, red only for delete
+   TYPE Kantumruy Pro throughout
+   LAYOUT top bar, two tabs, list; editor slides in from the right; phone: list stacks, editor full screen */
+:root{color-scheme:dark;--bg:#0b1a2e;--card:#11243d;--deep:#071222;--ink:#f4ecdc;--mute:#aeb6c6;--gold:#e3be63;--gold2:#f7df9c;--line:rgba(227,190,99,.22);--ok:#5fc59a;--bad:#ef6b5e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Kantumruy Pro",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--gold2)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.note{color:var(--mute);font-size:13px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.abox{width:min(420px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.abox img{height:60px;display:block;margin:0 auto 6px}
+.abox h1{font-size:20px;text-align:center;margin:0 0 14px;color:var(--gold2)}
+.fld{display:grid;gap:4px;margin-bottom:12px}
+.fld label{font-size:13px;font-weight:600;color:var(--mute)}
+input[type=text],input[type=email],input[type=password],input[type=number],select,textarea{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--deep)}
+textarea{resize:vertical;line-height:1.7}
+.msg{min-height:20px;font-size:14px;margin:6px 0}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+.links{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px}
+.links button{background:none;border:0;color:var(--gold2);cursor:pointer;text-decoration:underline;padding:6px 0}
+</style>
+<section class="auth" id="vLogin">
+  <form class="abox" id="fLogin">
+    <img src="logo-sm.png" alt="ស្មេរអង្គរ">
+    <h1 id="authTitle">ចូលផ្ទាំងគ្រប់គ្រង</h1>
+    <div class="fld"><label for="em">អ៊ីមែល</label><input id="em" type="email" autocomplete="username" required></div>
+    <div class="fld" id="pwRow"><label for="pw">ពាក្យសម្ងាត់</label><input id="pw" type="password" autocomplete="current-password" minlength="8" required></div>
+    <button class="btn" id="authGo" style="width:100%">ចូល</button>
+    <p class="msg" id="authMsg" role="status"></p>
+    <div class="links"><button type="button" id="toSignup">បង្កើតគណនីលើកដំបូង</button><button type="button" id="toForgot">ភ្លេចពាក្យសម្ងាត់?</button></div>
+  </form>
+</section>
+
+<section class="auth hide" id="vDenied">
+  <div class="abox">
+    <img src="logo-sm.png" alt="ស្មេរអង្គរ">
+    <h1>គណនីនេះមិនទាន់មានសិទ្ធិ</h1>
+    <p>អ្នកបានចូលជា <b id="meEmail"></b> ប៉ុន្តែអ៊ីមែលនេះមិនទាន់ស្ថិតក្នុងបញ្ជីអ្នកគ្រប់គ្រងទេ។ សូមប្រាប់ Claude ឲ្យបន្ថែមអ៊ីមែលនេះ ហើយចុច «ពិនិត្យម្តងទៀត»។</p>
+    <div class="links"><button type="button" id="recheck">ពិនិត្យម្តងទៀត</button><button type="button" class="signout">ចេញ</button></div>
+  </div>
+</section>
+
+<section class="auth hide" id="vReset">
+  <form class="abox" id="fReset">
+    <h1>កំណត់ពាក្យសម្ងាត់ថ្មី</h1>
+    <div class="fld"><label for="npw">ពាក្យសម្ងាត់ថ្មី (យ៉ាងតិច ៨ តួ)</label><input id="npw" type="password" autocomplete="new-password" minlength="8" required></div>
+    <button class="btn" style="width:100%">រក្សាទុក</button>
+    <p class="msg" id="resetMsg" role="status"></p>
+  </form>
+</section>
+
+<style>
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px max(3vw,14px);background:rgba(7,18,34,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top img{height:40px}
+.top b{color:var(--gold2)}
+.top .sp{flex:1}
+.top .who{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;padding:16px max(3vw,14px) 0;max-width:1200px;margin:0 auto}
+.tabs button{min-height:44px;padding:0 18px;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--deep);color:var(--mute);font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--gold2)}
+.tabs span{margin-left:6px;font-size:12px;padding:1px 8px;border-radius:9px;background:rgba(255,255,255,.08)}
+.panel{max-width:1200px;margin:0 auto;padding:0 max(3vw,14px) 40px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:0 16px 16px 16px;padding:16px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bar .sp{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--deep);cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.thumb{width:52px;height:74px;border-radius:4px 8px 8px 4px;object-fit:cover;background:var(--deep)}
+.aud{width:52px;height:52px;border-radius:50%;border:0;background:var(--gold);color:#2a1d05;cursor:pointer;display:grid;place-items:center}
+.t1{font-weight:700;line-height:1.5}
+.t2{font-size:13px;color:var(--mute)}
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.08);margin-right:4px}
+.chip.pre{background:rgba(234,127,85,.2);color:#ffb08f}.chip.sold{background:rgba(239,107,94,.2);color:#ff9a8f}.chip.tr{background:rgba(127,178,240,.2);color:#a9cbf6}
+.price{font-weight:700;color:var(--gold2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13px;color:var(--mute);white-space:nowrap}
+.sw input{position:absolute;opacity:0}
+.sw i{width:42px;height:24px;border-radius:12px;background:#33445c;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked+i{background:var(--ok)}.sw input:checked+i::after{transform:translateX(18px)}
+.sw input:focus-visible+i{outline:3px solid var(--gold);outline-offset:2px}
+.acts{display:flex;gap:6px}
+.ic{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--deep);cursor:pointer;display:grid;place-items:center}
+.ic.del:hover{border-color:var(--bad);color:var(--bad)}
+.empty{text-align:center;padding:40px 10px;color:var(--mute)}
+@media(max-width:700px){.row{grid-template-columns:52px minmax(0,1fr) auto;row-gap:6px}.row .sw{grid-column:2}.row .acts{grid-column:3;grid-row:2}.row .price{grid-column:3;grid-row:1}.top .who{display:none}}
+</style>
+<div class="hide" id="vApp">
+  <header class="top">
+    <img src="logo-sm.png" alt="ស្មេរអង្គរ"><b>ផ្ទាំងគ្រប់គ្រង</b>
+    <span class="sp"></span>
+    <a class="btn ghost" href="https://angkorwriter.com" target="_blank" rel="noopener">មើលគេហទំព័រ ›</a>
+    <span class="who" id="who"></span>
+    <button class="btn ghost signout" type="button">ចេញ</button>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="books">សៀវភៅ<span id="nB">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="eps">សៀវភៅសំឡេង<span id="nE">0</span></button>
+  </nav>
+  <main class="panel">
+    <section class="box" id="pBooks">
+      <div class="bar"><span class="note">សៀវភៅដែលបិទ «បង្ហាញ» មិនបង្ហាញលើគេហទំព័រទេ។ លេខ «លំដាប់» តូចមុនគេ។</span><span class="sp"></span><button class="btn" id="addBook" type="button">+ បន្ថែមសៀវភៅ</button></div>
+      <div id="bookList"></div>
+    </section>
+    <section class="box hide" id="pEps">
+      <div class="bar"><div class="chips" id="catChips"></div><span class="sp"></span><button class="btn" id="addEp" type="button">+ បន្ថែមវគ្គសំឡេង</button></div>
+      <div id="epList"></div>
+    </section>
+  </main>
+</div>
+
+<style>
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);border-left:1px solid var(--gold);z-index:21;display:flex;flex-direction:column}
+.dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh h2{margin:0;font-size:18px;color:var(--gold2);flex:1}
+.db{flex:1;overflow-y:auto;padding:16px 18px}
+.df{display:flex;gap:10px;justify-content:flex-end;align-items:center;padding:12px 18px;border-top:1px solid var(--line);background:var(--deep)}
+.df .msg{flex:1;margin:0}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
+@media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
+.coverPick{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.coverPick img{width:110px;height:158px;object-fit:cover;border-radius:4px 10px 10px 4px;background:var(--deep);border:1px dashed var(--line)}
+.file{display:block;border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute)}
+.file input{display:block;margin:8px auto 0;max-width:100%}
+.prog{height:8px;border-radius:4px;background:var(--deep);overflow:hidden;margin-top:8px}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--ok));transition:width .2s}
+.hint{font-size:12px;color:var(--mute);margin-top:-2px}
+details.more{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0 12px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--gold2)}
+.confirm{position:fixed;inset:0;display:grid;place-items:center;z-index:30;background:rgba(0,0,0,.6);padding:16px}
+.cbox{width:min(400px,100%);background:var(--card);border:1px solid var(--bad);border-radius:16px;padding:20px}
+.cbox .acts{justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ok);color:#06210f;font-weight:700;padding:10px 18px;border-radius:999px;z-index:40;transition:transform .3s}
+.toast.on{transform:translate(-50%,0)}
+</style>
+<div class="shade hide" id="shade"></div>
+<aside class="drawer hide" id="dBook" aria-labelledby="dbT">
+  <div class="dh"><h2 id="dbT">សៀវភៅ</h2><button class="ic" type="button" data-close aria-label="បិទ">✕</button></div>
+  <form class="db" id="fBook" novalidate>
+    <div class="coverPick"><img id="bCoverImg" alt=""><label class="file">រូបគម្រប (JPG/PNG/WebP ≤ 5MB)<input type="file" id="bCover" accept="image/jpeg,image/png,image/webp"><span class="hint">រូបធំនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ</span></label></div>
+    <div class="fld"><label for="bTitle">ចំណងជើង *</label><input id="bTitle" type="text" required></div>
+    <div class="g2">
+      <div class="fld"><label for="bSub">ចំណងជើងរង</label><input id="bSub" type="text"></div>
+      <div class="fld"><label for="bAuthor">អ្នកនិពន្ធ / អ្នកបកប្រែ</label><input id="bAuthor" type="text"></div>
+    </div>
+    <div class="g3">
+      <div class="fld"><label for="bPrice">តម្លៃ ($) *</label><input id="bPrice" type="number" min="0" step="0.5" required></div>
+      <div class="fld"><label for="bOld">តម្លៃពេញ/ចាស់ ($)</label><input id="bOld" type="number" min="0" step="0.5"></div>
+      <div class="fld"><label for="bSort">លំដាប់</label><input id="bSort" type="number" step="1"></div>
+    </div>
+    <div class="g2">
+      <div class="fld"><label for="bStatus">ស្ថានភាព</label><select id="bStatus"><option value="instock">មានស្តុក</option><option value="preorder">កក់មុន (Pre-order)</option><option value="soldout">អស់ស្តុក</option></select></div>
+      <div class="fld"><label for="bKind">ប្រភេទ</label><select id="bKind"><option value="original">សៀវភៅនិពន្ធ</option><option value="translated">សៀវភៅបកប្រែ</option></select></div>
+    </div>
+    <div class="fld"><label for="bHook">ប្រយោគទាក់ទាញ (បង្ហាញលើកាត)</label><textarea id="bHook" rows="2"></textarea></div>
+    <div class="fld"><label for="bDesc">សេចក្តីពិពណ៌នា</label><textarea id="bDesc" rows="5"></textarea><span class="hint">ទុកបន្ទាត់ទទេ ដើម្បីចែកកថាខណ្ឌ</span></div>
+    <div class="fld"><label for="bLearn">អ្វីដែលអ្នកនឹងទទួលបាន</label><textarea id="bLearn" rows="4"></textarea><span class="hint">មួយចំណុចក្នុងមួយបន្ទាត់</span></div>
+    <div class="fld"><label for="bWho">សៀវភៅនេះសម្រាប់នរណា?</label><textarea id="bWho" rows="2"></textarea></div>
+    <details class="more"><summary>សេចក្តីផ្តើម និងមាតិកា</summary>
+      <div class="fld" style="margin-top:10px"><label for="bIntro">សេចក្តីផ្តើម</label><textarea id="bIntro" rows="8"></textarea><span class="hint">ទុកបន្ទាត់ទទេ ដើម្បីចែកកថាខណ្ឌ។ ទុកទទេ ដើម្បីប្រើអត្ថបទដែលមានស្រាប់។</span></div>
+      <div class="fld"><label for="bToc">មាតិកា</label><textarea id="bToc" rows="8" placeholder="# ផ្នែកទី ១៖ ...&#10;ជំពូកទី ១៖ ... | 12&#10;ជំពូកទី ២៖ ... | 18"></textarea><span class="hint">បន្ទាត់ចាប់ផ្តើមដោយ # = ចំណងជើងផ្នែក។ បន្ថែម | និងលេខទំព័រ នៅចុងបន្ទាត់ បើចង់។</span></div>
+    </details>
+    <label class="sw"><input type="checkbox" id="bPub"><i></i>បង្ហាញលើគេហទំព័រ</label>
+  </form>
+  <div class="df"><p class="msg" id="bMsg" role="status"></p><button class="btn ghost" type="button" data-close>បោះបង់</button><button class="btn" type="button" id="bSave">រក្សាទុក</button></div>
+</aside>
+
+<aside class="drawer hide" id="dEp" aria-labelledby="deT">
+  <div class="dh"><h2 id="deT">វគ្គសំឡេង</h2><button class="ic" type="button" data-close aria-label="បិទ">✕</button></div>
+  <form class="db" id="fEp" novalidate>
+    <div class="fld"><label for="eTitle">ចំណងជើង *</label><input id="eTitle" type="text" required></div>
+    <div class="g2">
+      <div class="fld"><label for="eCat">ប្រភេទ *</label><select id="eCat"></select></div>
+      <div class="fld"><label for="eSort">លំដាប់</label><input id="eSort" type="number" step="1"></div>
+    </div>
+    <div class="fld"><label for="eDesc">ការពិពណ៌នាខ្លី</label><textarea id="eDesc" rows="3"></textarea></div>
+    <label class="file" for="eFile">ឯកសារសំឡេង (MP3/M4A/WAV ≤ 50MB)<input type="file" id="eFile" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/wav,audio/ogg"></label>
+    <p class="note" id="eFileInfo"></p>
+    <div class="prog hide" id="eProgWrap"><div id="eProg"></div></div>
+    <audio id="ePrev" controls class="hide" style="width:100%;margin:10px 0"></audio>
+    <label class="sw" style="margin-top:12px"><input type="checkbox" id="ePub"><i></i>បង្ហាញលើគេហទំព័រ</label>
+  </form>
+  <div class="df"><p class="msg" id="eMsg" role="status"></p><button class="btn ghost" type="button" data-close>បោះបង់</button><button class="btn" type="button" id="eSave">រក្សាទុក</button></div>
+</aside>
+
+<div class="confirm hide" id="conf" role="alertdialog" aria-labelledby="confT"><div class="cbox"><b id="confT">លុប?</b><p id="confP" class="note"></p><div class="acts"><button class="btn ghost" type="button" id="confNo">បោះបង់</button><button class="btn danger" type="button" id="confYes">លុបជាស្ថាពរ</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(()=>{
+const SB='https://mebplshdudvpdwgwliaa.supabase.co',SK='sb_publishable_PgJ43a5M8SZVoQxN83sc0w_Z-0A0qZM';
+const SITE='https://angkorwriter.com/';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=n=>'$'+(+n%1?(+n).toFixed(2):+n);
+const fmt=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'–';
+const CATS=[['mot','លើកទឹកចិត្ត'],['dhamma','ព្រះធម៌'],['story','រឿងនិទានអប់រំ'],['fun','កំប្លែង'],['love','ស្នេហា'],['habit','ផ្លាស់ប្តូរទម្លាប់អាក្រក់']];
+const CATN=Object.fromEntries(CATS);
+const STATUS={instock:'មានស្តុក',preorder:'កក់មុន',soldout:'អស់ស្តុក'};
+const views=['vLogin','vDenied','vReset','vApp'];
+const show=v=>views.forEach(x=>$('#'+x).classList.toggle('hide',x!==v));
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)};
+const msg=(el,t,ok)=>{el.textContent=t||'';el.className='msg'+(t?(ok?' ok':' err'):'')};
+const ERR=e=>{const m=String(e&&e.message||e||'');if(/Invalid login/i.test(m))return 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ';if(/not confirmed/i.test(m))return 'សូមបញ្ជាក់អ៊ីមែលរបស់អ្នកជាមុនសិន (ពិនិត្យប្រអប់សំបុត្រ)';if(/row-level security|permission/i.test(m))return 'គណនីនេះមិនមានសិទ្ធិកែប្រែ';if(/exceeded|too large|Payload/i.test(m))return 'ឯកសារធំពេក';if(/rate limit/i.test(m))return 'ព្យាយាមច្រើនដងពេក សូមរង់ចាំបន្តិច';return 'មានបញ្ហា៖ '+m.slice(0,140)};
+
+if(!window.supabase){document.body.innerHTML='<p style="padding:30px">មិនអាចផ្ទុកកម្មវិធីបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកម្តងទៀត។</p>';return}
+const sb=supabase.createClient(SB,SK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let session=null,BOOKS=[],EPS=[],cat='all',mode='login',editId=null,newCover=null,newAudio=null,newDur=null;
+
+/* auth */
+const setMode=m=>{mode=m;$('#authTitle').textContent={login:'ចូលផ្ទាំងគ្រប់គ្រង',signup:'បង្កើតគណនីអ្នកគ្រប់គ្រង',forgot:'ភ្លេចពាក្យសម្ងាត់'}[m];
+  $('#authGo').textContent={login:'ចូល',signup:'បង្កើតគណនី',forgot:'ផ្ញើតំណកំណត់ឡើងវិញ'}[m];
+  $('#pwRow').classList.toggle('hide',m==='forgot');$('#pw').required=m!=='forgot';$('#pw').autocomplete=m==='signup'?'new-password':'current-password';
+  $('#toSignup').textContent=m==='login'?'បង្កើតគណនីលើកដំបូង':'ត្រឡប់ទៅចូល';msg($('#authMsg'),'')};
+$('#toSignup').onclick=()=>setMode(mode==='login'?'signup':'login');
+$('#toForgot').onclick=()=>setMode('forgot');
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const em=$('#em').value.trim(),pw=$('#pw').value,b=$('#authGo');b.disabled=true;msg($('#authMsg'),'');
+  try{
+    if(mode==='login'){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
+    else if(mode==='signup'){if(pw.length<8)throw new Error('ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួ');const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;
+      if(!data.session)msg($('#authMsg'),'បានបង្កើតគណនី។ សូមបើកអ៊ីមែល ហើយចុចតំណបញ្ជាក់ រួចត្រឡប់មកចូលវិញ។',true)}
+    else{const {error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error)throw error;msg($('#authMsg'),'បានផ្ញើតំណទៅអ៊ីមែលរបស់អ្នក។',true)}
+  }catch(err){msg($('#authMsg'),ERR(err))}finally{b.disabled=false}});
+$('#fReset').addEventListener('submit',async e=>{e.preventDefault();const {error}=await sb.auth.updateUser({password:$('#npw').value});if(error)return msg($('#resetMsg'),ERR(error));toast('បានប្តូរពាក្យសម្ងាត់');route()});
+document.querySelectorAll('.signout').forEach(b=>b.onclick=async()=>{await sb.auth.signOut();session=null;show('vLogin')});
+$('#recheck').onclick=()=>route();
+let recovering=false;
+sb.auth.onAuthStateChange((ev,s)=>{session=s;if(ev==='PASSWORD_RECOVERY'){recovering=true;show('vReset')}else if(ev==='SIGNED_IN'&&!recovering)route();else if(ev==='SIGNED_OUT')show('vLogin')});
+async function route(){
+  recovering=false;
+  if(!session){const r=await sb.auth.getSession();session=r.data.session}
+  if(!session){setMode('login');return show('vLogin')}
+  const {data,error}=await sb.from('admins').select('email').limit(1);
+  if(error||!data||!data.length){$('#meEmail').textContent=session.user.email;return show('vDenied')}
+  $('#who').textContent=session.user.email;show('vApp');loadAll();
+}
+
+/* data */
+async function loadAll(){
+  const [b,e]=await Promise.all([sb.from('books').select('*').order('sort').order('created_at'),sb.from('episodes').select('*').order('sort').order('created_at',{ascending:false})]);
+  if(b.error||e.error)return toast(ERR(b.error||e.error));
+  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();
+}
+const pubSwitch=(kind,id,on)=>`<label class="sw"><input type="checkbox" data-pub="${kind}" data-id="${esc(id)}" ${on?'checked':''}><i></i>${on?'បង្ហាញ':'លាក់'}</label>`;
+const editIc='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const delIc='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+function drawBooks(){
+  $('#nB').textContent=BOOKS.length;
+  $('#bookList').innerHTML=BOOKS.length?BOOKS.map(b=>`<div class="row"><img class="thumb" src="${esc(b.cover_url||'logo-sm.png')}" alt=""><div><div class="t1">${esc(b.title)}</div><div class="t2">${esc(b.author||'')}</div><div><span class="chip ${b.status==='preorder'?'pre':b.status==='soldout'?'sold':''}">${STATUS[b.status]}</span>${b.kind==='translated'?'<span class="chip tr">បកប្រែ</span>':''}<span class="chip">លំដាប់ ${b.sort}</span></div></div><span class="price">${usd(b.price)}${b.old_price?` <s style="color:var(--mute);font-weight:400">${usd(b.old_price)}</s>`:''}</span>${pubSwitch('books',b.id,b.published)}<div class="acts"><button class="ic" type="button" data-edit="book" data-id="${esc(b.id)}" aria-label="កែ">${editIc}</button><button class="ic del" type="button" data-del="book" data-id="${esc(b.id)}" aria-label="លុប">${delIc}</button></div></div>`).join(''):'<p class="empty">មិនទាន់មានសៀវភៅ។ ចុច «+ បន្ថែមសៀវភៅ»។</p>';
+}
+function drawEps(){
+  $('#nE').textContent=EPS.length;
+  $('#catChips').innerHTML=[['all','ទាំងអស់'],...CATS].map(([k,t])=>`<button type="button" data-cat="${k}" aria-pressed="${k===cat}">${t} ${k==='all'?EPS.length:EPS.filter(e=>e.category===k).length}</button>`).join('');
+  const list=EPS.filter(e=>cat==='all'||e.category===cat);
+  $('#epList').innerHTML=list.length?list.map(e=>`<div class="row"><button class="aud" type="button" data-play="${esc(e.audio_url||'')}" aria-label="ស្តាប់" ${e.audio_url?'':'disabled'}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><div><div class="t1">${esc(e.title)}</div><div class="t2">${esc(e.description||'')}</div><div><span class="chip">${CATN[e.category]||esc(e.category)}</span><span class="chip">${fmt(e.duration_sec)}</span>${e.audio_url?'':'<span class="chip sold">គ្មានឯកសារ</span>'}</div></div><span class="price"></span>${pubSwitch('episodes',e.id,e.published)}<div class="acts"><button class="ic" type="button" data-edit="ep" data-id="${esc(e.id)}" aria-label="កែ">${editIc}</button><button class="ic del" type="button" data-del="ep" data-id="${esc(e.id)}" aria-label="លុប">${delIc}</button></div></div>`).join(''):'<p class="empty">មិនទាន់មានវគ្គសំឡេងក្នុងប្រភេទនេះ។ ចុច «+ បន្ថែមវគ្គសំឡេង»។</p>';
+}
+
+/* upload with progress */
+const objPath=(url,bucket)=>{const m=String(url||'').split(`/storage/v1/object/public/${bucket}/`);return m.length===2?decodeURIComponent(m[1]):null};
+async function upload(bucket,file,onProg){
+  const {data}=await sb.auth.getSession();const tok=data.session&&data.session.access_token;if(!tok)throw new Error('session');
+  const ext=((file.name||'').split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin';
+  const path=`${Date.now().toString(36)}-${Math.random().toString(36).slice(2,8)}.${ext}`;
+  return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',`${SB}/storage/v1/object/${bucket}/${path}`);
+    x.setRequestHeader('Authorization','Bearer '+tok);x.setRequestHeader('apikey',SK);x.setRequestHeader('x-upsert','false');x.setRequestHeader('Content-Type',file.type||'application/octet-stream');
+    x.upload.onprogress=e=>{if(e.lengthComputable&&onProg)onProg(e.loaded/e.total)};
+    x.onload=()=>x.status<300?res(`${SB}/storage/v1/object/public/${bucket}/${path}`):rej(new Error((()=>{try{return JSON.parse(x.responseText).message}catch(_){return x.responseText||x.status}})()));
+    x.onerror=()=>rej(new Error('network'));x.send(file)});
+}
+function shrink(file){return new Promise(res=>{if(file.size<400000)return res(file);const img=new Image();img.onload=()=>{const w=Math.min(900,img.naturalWidth),h=Math.round(img.naturalHeight*w/img.naturalWidth);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);c.toBlob(b=>res(b?new File([b],'cover.jpg',{type:'image/jpeg'}):file),'image/jpeg',.86);URL.revokeObjectURL(img.src)};img.onerror=()=>res(file);img.src=URL.createObjectURL(file)})}
+
+/* drawers */
+const openD=id=>{$('#shade').classList.remove('hide');$(id).classList.remove('hide');setTimeout(()=>$(id).querySelector('input[type=text]').focus(),50)};
+const closeD=()=>{['#dBook','#dEp','#shade'].forEach(s=>$(s).classList.add('hide'));const a=$('#ePrev');a.pause();};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.id==='shade')closeD()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();$('#conf').classList.add('hide')}});
+const val=(id,v)=>{$(id).value=v??''};
+function editBook(b){
+  editId=b?b.id:null;newCover=null;msg($('#bMsg'),'');$('#dbT').textContent=b?'កែសៀវភៅ':'សៀវភៅថ្មី';
+  val('#bTitle',b&&b.title);val('#bSub',b&&b.subtitle);val('#bAuthor',b?b.author:'ចឹក ឌីណា');val('#bPrice',b?b.price:'');val('#bOld',b&&b.old_price);
+  val('#bSort',b?b.sort:(BOOKS.reduce((m,x)=>Math.max(m,x.sort),0)+1));val('#bStatus',b?b.status:'instock');val('#bKind',b?b.kind:'original');
+  val('#bHook',b&&b.hook);val('#bDesc',b&&b.description);val('#bLearn',b&&b.learn);val('#bWho',b&&b.who);val('#bIntro',b&&b.intro);val('#bToc',b&&b.toc);
+  $('#bPub').checked=b?b.published:false;$('#bCoverImg').src=(b&&b.cover_url)||'logo-sm.png';$('#bCover').value='';openD('#dBook');
+}
+$('#bCover').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>15e6){msg($('#bMsg'),'រូបធំពេក');e.target.value='';return}newCover=f;$('#bCoverImg').src=URL.createObjectURL(f)});
+$('#bSave').onclick=async()=>{
+  const title=$('#bTitle').value.trim(),price=parseFloat($('#bPrice').value);
+  if(!title)return msg($('#bMsg'),'សូមបញ្ចូលចំណងជើង');if(!(price>=0))return msg($('#bMsg'),'សូមបញ្ចូលតម្លៃ');
+  const btn=$('#bSave');btn.disabled=true;msg($('#bMsg'),'កំពុងរក្សាទុក...',true);
+  try{
+    const row={title,subtitle:$('#bSub').value.trim()||null,author:$('#bAuthor').value.trim()||null,price,old_price:parseFloat($('#bOld').value)||null,
+      sort:parseInt($('#bSort').value,10)||100,status:$('#bStatus').value,kind:$('#bKind').value,hook:$('#bHook').value.trim()||null,description:$('#bDesc').value.trim()||null,
+      learn:$('#bLearn').value.trim()||null,who:$('#bWho').value.trim()||null,intro:$('#bIntro').value.trim()||null,toc:$('#bToc').value.trim()||null,published:$('#bPub').checked};
+    const old=editId&&BOOKS.find(x=>x.id===editId);
+    if(newCover){msg($('#bMsg'),'កំពុងផ្ទុករូបគម្រប...',true);row.cover_url=await upload('covers',await shrink(newCover))}
+    const q=editId?sb.from('books').update(row).eq('id',editId):sb.from('books').insert({...row,slug:'bk-'+Date.now().toString(36)});
+    const {error}=await q;if(error)throw error;
+    if(newCover&&old){const p=objPath(old.cover_url,'covers');if(p)sb.storage.from('covers').remove([p])}
+    closeD();toast('បានរក្សាទុក');loadAll();
+  }catch(err){msg($('#bMsg'),ERR(err))}finally{btn.disabled=false}
+};
+$('#eCat').innerHTML=CATS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
+function editEp(e){
+  editId=e?e.id:null;newAudio=null;newDur=null;msg($('#eMsg'),'');$('#deT').textContent=e?'កែវគ្គសំឡេង':'វគ្គសំឡេងថ្មី';
+  val('#eTitle',e&&e.title);val('#eDesc',e&&e.description);val('#eCat',e?e.category:(cat!=='all'?cat:'mot'));val('#eSort',e?e.sort:100);
+  $('#ePub').checked=e?e.published:true;$('#eFile').value='';$('#eProgWrap').classList.add('hide');$('#eProg').style.width='0';
+  const a=$('#ePrev');if(e&&e.audio_url){a.src=e.audio_url;a.classList.remove('hide');$('#eFileInfo').textContent='ឯកសារបច្ចុប្បន្ន៖ '+fmt(e.duration_sec)+' · ជ្រើសឯកសារថ្មី ដើម្បីជំនួស'}else{a.removeAttribute('src');a.classList.add('hide');$('#eFileInfo').textContent=''}
+  openD('#dEp');
+}
+$('#eFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){msg($('#eMsg'),'ឯកសារធំជាង 50MB');e.target.value='';return}
+  newAudio=f;const a=$('#ePrev');a.src=URL.createObjectURL(f);a.classList.remove('hide');
+  a.onloadedmetadata=()=>{newDur=Math.round(a.duration)||null;$('#eFileInfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(1)} MB · ${fmt(newDur)} នាទី`};
+  $('#eFileInfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(1)} MB`;
+  if(!$('#eTitle').value.trim())$('#eTitle').value=f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ')});
+$('#eSave').onclick=async()=>{
+  const title=$('#eTitle').value.trim();if(!title)return msg($('#eMsg'),'សូមបញ្ចូលចំណងជើង');
+  const old=editId&&EPS.find(x=>x.id===editId);if(!newAudio&&!(old&&old.audio_url))return msg($('#eMsg'),'សូមជ្រើសឯកសារសំឡេង');
+  const btn=$('#eSave');btn.disabled=true;
+  try{
+    const row={title,description:$('#eDesc').value.trim()||null,category:$('#eCat').value,sort:parseInt($('#eSort').value,10)||100,published:$('#ePub').checked};
+    if(newAudio){$('#eProgWrap').classList.remove('hide');msg($('#eMsg'),'កំពុងផ្ទុកសំឡេង... 0%',true);
+      row.audio_url=await upload('audio',newAudio,p=>{$('#eProg').style.width=(p*100).toFixed(0)+'%';msg($('#eMsg'),'កំពុងផ្ទុកសំឡេង... '+(p*100).toFixed(0)+'%',true)});
+      row.duration_sec=newDur}
+    const {error}=editId?await sb.from('episodes').update(row).eq('id',editId):await sb.from('episodes').insert(row);if(error)throw error;
+    if(newAudio&&old){const p=objPath(old.audio_url,'audio');if(p)sb.storage.from('audio').remove([p])}
+    closeD();toast('បានរក្សាទុក');loadAll();
+  }catch(err){msg($('#eMsg'),ERR(err))}finally{btn.disabled=false}
+};
+$('#addBook').onclick=()=>editBook(null);$('#addEp').onclick=()=>editEp(null);
+
+/* list actions */
+let player=null;
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');return}
+  const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;drawEps();return}
+  const ed=e.target.closest('[data-edit]');if(ed){const id=ed.dataset.id;ed.dataset.edit==='book'?editBook(BOOKS.find(x=>x.id===id)):editEp(EPS.find(x=>x.id===id));return}
+  const pl=e.target.closest('[data-play]');if(pl){if(!player)player=new Audio();if(player.src===pl.dataset.play&&!player.paused){player.pause();return}player.src=pl.dataset.play;player.play().catch(()=>toast('មិនអាចចាក់បាន'));return}
+  const dl=e.target.closest('[data-del]');if(dl){const book=dl.dataset.del==='book',id=dl.dataset.id,item=(book?BOOKS:EPS).find(x=>x.id===id);
+    $('#confT').textContent='លុប «'+item.title+'»?';$('#confP').textContent=book?'សៀវភៅ និងរូបគម្របនឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។ បើចង់លាក់បណ្តោះអាសន្ន សូមបិទ «បង្ហាញ» ជំនួស។':'វគ្គ និងឯកសារសំឡេងនឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។';
+    $('#conf').classList.remove('hide');$('#confNo').focus();
+    $('#confYes').onclick=async()=>{$('#conf').classList.add('hide');const {error}=await sb.from(book?'books':'episodes').delete().eq('id',id);if(error)return toast(ERR(error));
+      const p=objPath(book?item.cover_url:item.audio_url,book?'covers':'audio');if(p)sb.storage.from(book?'covers':'audio').remove([p]);toast('បានលុប');loadAll()};
+  }
+});
+$('#confNo').onclick=()=>$('#conf').classList.add('hide');
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-pub]');if(!s)return;
+  const {error}=await sb.from(s.dataset.pub).update({published:s.checked}).eq('id',s.dataset.id);
+  if(error){s.checked=!s.checked;return toast(ERR(error))}toast(s.checked?'បានបង្ហាញលើគេហទំព័រ':'បានលាក់ពីគេហទំព័រ');loadAll()});
+
+route();
+})();
+</script>
+</body>
+</html>
