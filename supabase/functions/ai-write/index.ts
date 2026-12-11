@@ -14,7 +14,6 @@ const json = (body: unknown, status = 200) =>
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 
 async function adminEmail(auth: string): Promise<string | null> {
   const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { Authorization: auth, apikey: ANON } });
@@ -22,7 +21,7 @@ async function adminEmail(auth: string): Promise<string | null> {
   const email = String((await u.json())?.email || "").toLowerCase();
   if (!email) return null;
   const r = await fetch(`${SB_URL}/rest/v1/admins?select=email&email=ilike.${encodeURIComponent(email)}`, {
-    headers: { apikey: SERVICE, Authorization: `Bearer ${SERVICE}` },
+    headers: { apikey: ANON, Authorization: auth }, // RLS: a signed-in user can read only their own admins row
   });
   if (!r.ok) return null;
   const rows = await r.json();
