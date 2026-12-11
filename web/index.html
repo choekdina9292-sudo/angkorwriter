@@ -152,28 +152,6 @@ body{transition:background-color .45s ease,color .45s ease}
   </div>
 </header>
 
-<style>
-.player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:14px 18px;margin-top:clamp(28px,4vw,48px)}
-.player .art{position:relative;overflow:hidden;width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--sun),var(--gold));display:grid;place-items:center;color:#2a1d05}
-.player .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ep .n.pic{width:64px;height:64px;border-radius:12px;position:relative;overflow:hidden;background:var(--deep)}
-.ep .n.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ep .n.pic svg{position:relative;width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
-.player small{color:var(--mute);font-size:13px}
-.player strong{display:block;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:8px;cursor:pointer}
-.bar div{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,var(--sun),var(--gold))}
-.pbtns{display:flex;gap:8px;align-items:center}
-.round{width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;cursor:pointer;display:grid;place-items:center}
-.spd{min-width:46px;height:40px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Kantumruy Pro";cursor:pointer}
-.time{font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:560px){.player{grid-template-columns:minmax(0,1fr) auto}.player .art{display:none}}
-</style>
-<div class="wrap"><div class="player" id="player">
-  <div class="art"><img id="partImg" alt="" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1v-7H5v-1a7 7 0 0 1 14 0v1h-2v7h1a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9z"/></svg></div>
-  <div><small>សៀវភៅសំឡេង · <span class="time" id="ptime">0:00 / 0:00</span></small><strong id="ptitle"></strong><div class="bar" id="pbar"><div id="pfill"></div></div></div>
-  <div class="pbtns"><button class="spd" id="pspd" aria-label="ល្បឿន">1x</button><button class="round" id="pplay" aria-label="ចាក់"><svg id="picon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
-</div></div>
 
 <style>
 .head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:22px}
@@ -243,25 +221,76 @@ body{transition:background-color .45s ease,color .45s ease}
 
 <style>
 .audio{background:var(--deep);border-block:1px solid var(--line)}
-.eps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
-.ep{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;color:inherit;font:inherit;cursor:pointer}
-.ep:hover,.ep.on{border-color:var(--cc,var(--gold));background:#162d4b}
-.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:thin}
+.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:thin}
 @media(min-width:900px){.cats{flex-wrap:wrap;overflow:visible}}
 .cat{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "Kantumruy Pro";cursor:pointer;white-space:nowrap}
 .cat span{min-width:24px;height:24px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:12px;padding:0 6px}
 .cat:hover{border-color:var(--cc,var(--gold))}
 .cat.on{background:var(--cc,var(--gold));border-color:var(--cc,var(--gold));color:#1d1405}
 .cat.on span{background:rgba(0,0,0,.15)}
-.ep em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;color:var(--cc);margin-bottom:2px}
-.ep .n{width:48px;height:48px;border-radius:50%;background:var(--cc,var(--gold));color:#2a1d05;display:grid;place-items:center;font-weight:700}
-.ep strong{display:block;line-height:1.5}.ep small{color:var(--mute)}
-.ep p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.aph{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(140deg,var(--cc,#e3be63),#0b1a2e 85%)}
+.aph img{width:62%!important;height:auto!important;object-fit:contain!important;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+/* featured */
+.ahero{position:relative;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,30px);align-items:center;padding:clamp(16px,3vw,26px);border-radius:24px;border:1px solid var(--line);background:var(--card);margin-bottom:26px;isolation:isolate}
+.ahero::before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--hb,none) center/cover,radial-gradient(circle at 20% 30%,var(--cc,#e3be63),transparent 65%);filter:blur(46px) saturate(1.2);opacity:.38}
+.har{width:clamp(108px,20vw,190px);aspect-ratio:1;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,.4);background:var(--deep)}
+.har>img{width:100%;height:100%;object-fit:cover;display:block}
+.hlab{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--gold2);margin-bottom:4px}
+.ahero h3{font-size:clamp(19px,2.6vw,28px);line-height:1.55;margin:0}
+.ahero p{margin:6px 0 0;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hmeta{font-size:13.5px;color:var(--mute);margin-top:6px}.hmeta em,.tmeta em,.qr em{font-style:normal;font-weight:700;color:var(--cc)}
+.hbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.abtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 14.5px "Kantumruy Pro";cursor:pointer;white-space:nowrap}
+.abtn:hover{border-color:var(--gold)}
+.abtn.pri{background:linear-gradient(180deg,var(--gold2),var(--gold));border-color:var(--gold);color:#2a1d05}
+:root[data-mode=day] .abtn.pri{background:linear-gradient(180deg,#f7df9c,#e3be63);color:#2a1d05}
+@media(max-width:560px){.ahero{grid-template-columns:96px minmax(0,1fr);gap:14px}.har{width:96px}.ahero p{display:none}.hbtns{margin-top:10px}}
+/* continue listening */
+.acont h3,.tlhead h3{font-size:17px;margin:0}
+.acont h3{margin-bottom:10px}
+.arow{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(140px,38vw,170px);gap:14px;overflow-x:auto;padding-bottom:8px;margin-bottom:22px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.acard{scroll-snap-align:start;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.aart{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.aart>img{width:100%;height:100%;object-fit:cover;display:block}
+.abadge{position:absolute;right:8px;bottom:12px;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#2a1d05;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:transform .2s}
+.acard:hover .abadge{transform:scale(1.08)}
+.apb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.45)}.apb i{display:block;height:100%;background:var(--gold)}
+.acard strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.55;margin-top:8px}
+.acard small{color:var(--mute);font-size:12.5px}
+/* track list */
+.tlhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.tlhead h3 span{display:inline-grid;place-items:center;min-width:26px;height:24px;padding:0 7px;margin-left:8px;border-radius:12px;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--mute);font:700 12.5px "Kantumruy Pro";vertical-align:2px}
+.tlhead div{display:flex;gap:8px;flex-wrap:wrap}
+.tracks{list-style:none;margin:0;padding:6px;display:grid;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.tr{width:100%;display:grid;grid-template-columns:30px 54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;border:0;border-radius:12px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.tr:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.tr.cur{background:color-mix(in srgb,var(--gold) 10%,transparent)}
+.tno{display:grid;place-items:center;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}
+.eq{display:none;gap:2px;align-items:flex-end;height:16px}.eq i{width:3px;height:45%;border-radius:1px;background:var(--gold)}
+.tr.cur .tno b{display:none}.tr.cur .eq{display:inline-flex}
+.tracks.playing .tr.cur .eq i{animation:eqb .9s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eqb{0%,100%{height:25%}50%{height:100%}}
+.tart,.qart{width:54px;height:54px;border-radius:10px;overflow:hidden;background:var(--deep);flex:none}
+.tart>img,.qart>img{width:100%;height:100%;object-fit:cover;display:block}
+.tmeta{min-width:0}
+.tmeta strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55;font-weight:600}
+.tr.cur .tmeta strong{color:var(--gold2)}
+.tmeta small{color:var(--mute);font-size:13px}
+.tpb{display:block;height:3px;max-width:220px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent);margin-top:6px}.tpb i{display:block;height:100%;border-radius:2px;background:var(--gold)}
+.tdone{display:block;font-size:12px;color:var(--ok,#5fc59a);margin-top:3px}
+.tgo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);color:var(--gold2);transition:background .15s}
+.tr:hover .tgo,.tr.cur .tgo{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
+.tgo .ip{display:none}.tracks.playing .tr.cur .tgo .ip{display:block}.tracks.playing .tr.cur .tgo .ipl{display:none}
+:root[data-mode=day] .tmeta em,:root[data-mode=day] .hmeta em{color:color-mix(in srgb,var(--cc) 55%,#1b1205)}
+@media(max-width:560px){.tracks{padding:4px}.tr{grid-template-columns:48px minmax(0,1fr) auto;gap:10px;padding:8px 6px}.tno{display:none}.tart{width:48px;height:48px}}
 </style>
 <section class="band audio" id="audio"><div class="wrap">
-  <div class="head"><div><h2>សៀវភៅសំឡេង ស្តាប់ឥតគិតថ្លៃ</h2><p>ជ្រើសប្រភេទ ហើយចុចលើវគ្គណាមួយ ដើម្បីស្តាប់</p></div><a class="btn ghost" href="#player">ទៅកម្មវិធីចាក់ ↑</a></div>
+  <div class="head"><div><h2>សៀវភៅសំឡេង ស្តាប់ឥតគិតថ្លៃ</h2><p>ស្តាប់គ្រប់ពេល គ្រប់ទីកន្លែង · ចាក់បន្តពីកន្លែងដែលអ្នកឈប់</p></div></div>
+  <div class="ahero" id="ahero" hidden></div>
+  <div class="acont" id="acont" hidden><h3>ស្តាប់បន្ត</h3><div class="arow" id="arow"></div></div>
   <div class="cats" id="cats" role="group" aria-label="ប្រភេទសំឡេង"></div>
-  <div class="eps" id="eps"></div>
+  <div class="tlhead"><h3>បញ្ជីវគ្គ<span id="tlcount"></span></h3><div><button class="abtn pri" type="button" id="aPlayAll"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></svg><span>ចាក់ទាំងអស់</span></button><button class="abtn" type="button" id="aShuffle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>ចាក់ចៃដន្យ</span></button></div></div>
+  <ol class="tracks" id="eps"></ol>
   <p class="note" id="epsNote" style="margin-top:16px">វគ្គទាំងនេះជាឧទាហរណ៍ ហើយកម្មវិធីចាក់បង្ហាញតែដំណើរការប៉ុណ្ណោះ។ ភ្ជាប់ឯកសារ MP3 ពិត ដើម្បីឲ្យឮសំឡេង។</p>
 </div></section>
 
@@ -380,6 +409,104 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
 </aside>
 <div class="toast" id="toast"></div>
 
+<style>
+/* mini player */
+.mini{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));z-index:24;display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:2px;padding:7px 8px 9px 7px;border-radius:16px;background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid var(--line);box-shadow:0 14px 34px rgba(0,0,0,.38);overflow:hidden;animation:miniIn .35s cubic-bezier(.2,.8,.2,1)}
+.mini[hidden]{display:none}
+@keyframes miniIn{from{transform:translate(-50%,30px);opacity:0}}
+.mprog{position:absolute;left:12px;right:12px;bottom:0;height:2.5px;border-radius:2px;background:color-mix(in srgb,var(--ink) 14%,transparent)}.mprog i{display:block;height:100%;width:0;border-radius:2px;background:var(--gold)}
+.mopen{display:grid;grid-template-columns:46px minmax(0,1fr);gap:10px;align-items:center;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.mart{width:46px;height:46px;border-radius:10px;overflow:hidden;background:var(--deep)}.mart>img{width:100%;height:100%;object-fit:cover;display:block}
+.mtx{min-width:0}.mtx strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px;line-height:1.6}.mtx small{display:block;color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb{width:42px;height:42px;border-radius:50%;border:0;background:transparent;color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.mb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.mb.mpp{background:var(--gold);color:#2a1d05;margin:0 2px}
+.mb#mclose{color:var(--mute)}
+.hasmini .toast:not(.show){opacity:0;visibility:hidden}.hasmini .toast{transition:transform .3s,opacity .3s,visibility .3s}
+body.hasmini{padding-bottom:96px}.hasmini .toast{bottom:104px}
+@media(max-width:760px){.mini{bottom:calc(70px + env(safe-area-inset-bottom,0px))}body.hasmini{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}.hasmini .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}}
+/* full-screen player */
+.np{position:fixed;inset:0;z-index:38;color:#fff;background:#071222;display:flex;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.8,.2,1);--cc:#e3be63}
+.np.on{transform:none}.np[hidden]{display:none}
+.npbg{position:absolute;inset:-80px;background:var(--npimg,none) center/cover no-repeat,radial-gradient(circle at 30% 25%,var(--cc),transparent 62%),#0b1a2e;filter:blur(60px) saturate(1.25);opacity:.75;transition:background .4s}
+.npshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,18,34,.25),rgba(7,18,34,.72) 55%,rgba(7,18,34,.94))}
+.npin{position:relative;flex:1;display:flex;flex-direction:column;width:100%;max-width:1120px;margin:0 auto;overflow-y:auto;padding:max(10px,env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));scrollbar-width:none}
+.nph{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;text-align:center;gap:8px}
+.nph small{display:block;font-size:11.5px;opacity:.7;line-height:1.5}.nph b{display:block;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npi{width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.npi:hover{background:rgba(255,255,255,.1)}.npi:active{transform:scale(.94)}
+.npbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,3.5vh,34px);padding:14px 0 6px}
+.npart{width:min(84vw,44vh,430px);aspect-ratio:1;border-radius:20px;overflow:hidden;background:#11243d;box-shadow:0 28px 70px rgba(0,0,0,.55);transform:scale(.86);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.np.playing .npart{transform:none}
+.npart>img{width:100%;height:100%;object-fit:cover;display:block}
+.npside{width:min(100%,520px)}
+.npside h3{font:700 clamp(19px,2.6vw,26px)/1.55 "Kantumruy Pro";margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.npsub{margin:2px 0 0;opacity:.72;font-size:14.5px}
+.npseek{margin-top:14px}
+.npseek input{-webkit-appearance:none;appearance:none;width:100%;height:24px;min-height:0;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:transparent;cursor:pointer;--p:0%}
+.npseek input::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,#f7df9c var(--p),rgba(255,255,255,.24) var(--p))}
+.npseek input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.npseek input::-moz-range-track{height:5px;border-radius:3px;background:rgba(255,255,255,.24)}
+.npseek input::-moz-range-progress{height:5px;border-radius:3px;background:#f7df9c}
+.npseek input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+.npseek input:focus-visible{outline:2px solid #f7df9c;outline-offset:4px;border-radius:4px}
+.npt{display:flex;justify-content:space-between;font-size:12.5px;opacity:.75;font-variant-numeric:tabular-nums;margin-top:2px}
+.npctl{display:flex;align-items:center;justify-content:space-between;margin:10px 0 8px}
+.npctl .npi{width:54px;height:54px}
+.npbig{position:relative;width:76px;height:76px;border-radius:50%;border:0;background:#fff;color:#071222;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,.4);transition:transform .15s}
+.npbig:active{transform:scale(.93)}
+.np.wait .npbig::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid transparent;border-top-color:#f7df9c;animation:npspin .9s linear infinite}
+@keyframes npspin{to{transform:rotate(360deg)}}
+.nptools{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.npchip{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;min-width:38px;padding:0 13px;border-radius:999px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:#fff;font:600 13px "Kantumruy Pro";cursor:pointer;font-variant-numeric:tabular-nums}
+.npchip.ic{width:40px;padding:0}
+.npchip:hover{background:rgba(255,255,255,.14)}
+.npchip[aria-pressed=true],.npchip.on{background:#f7df9c;border-color:#f7df9c;color:#1d1405}
+.npchip b{display:none;position:absolute;top:-4px;right:-4px;min-width:16px;height:16px;border-radius:8px;background:#ea7f55;color:#fff;font:700 10px/16px Arial,sans-serif}
+.npchip.one b{display:block}
+.npdesc{margin:18px 0 0;opacity:.82;font-size:14.5px;line-height:1.85}
+.npdesc:empty{display:none}
+.npq{margin-top:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px}
+.npq h4{margin:2px 6px 8px;font-size:15px;color:#f7df9c}
+.npq ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:min(46vh,420px);overflow-y:auto}
+.qr{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;border:0;border-radius:10px;background:transparent;color:#fff;font:inherit;text-align:left;padding:6px;cursor:pointer}
+.qr:hover{background:rgba(255,255,255,.08)}
+.qr .qart{width:44px;height:44px}.qr strong{display:block;font-size:14px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}.qr small{opacity:.7;font-size:12px}
+.qnone{opacity:.7;padding:6px 8px;font-size:14px}
+.npsheet{position:absolute;inset:0;z-index:3;display:grid;place-items:end center;background:rgba(0,0,0,.5);padding:16px max(16px,env(safe-area-inset-bottom,0px))}
+.npsheet[hidden]{display:none}
+.npsheet>div{width:min(420px,100%);display:grid;gap:4px;background:#11243d;border:1px solid rgba(227,190,99,.45);border-radius:20px;padding:14px;animation:miniIn2 .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes miniIn2{from{transform:translateY(30px);opacity:0}}
+.npsheet h4{margin:4px 8px 8px;color:#f7df9c;font-size:16px}
+.npopt{min-height:48px;border:0;border-radius:12px;background:rgba(255,255,255,.05);color:#fff;text-align:left;padding:0 16px;font:600 15px "Kantumruy Pro";cursor:pointer}
+.npopt:hover{background:rgba(255,255,255,.1)}.npopt.on{color:#1d1405;background:#f7df9c}
+@media(min-width:900px) and (min-height:540px){.npbody{flex-direction:row;gap:clamp(40px,6vw,80px)}.npart{width:min(40vw,60vh,470px)}.npside{width:min(44vw,480px)}}
+</style>
+<div class="mini" id="mini" hidden role="region" aria-label="កំពុងចាក់">
+  <div class="mprog"><i id="mprog"></i></div>
+  <button class="mopen" id="mopen" type="button" aria-label="បើកកម្មវិធីចាក់"><span class="mart" id="mart"></span><span class="mtx"><strong id="mtitle"></strong><small id="msub"></small></span></button>
+  <button class="mb mpp" id="mplay" type="button" aria-label="ចាក់"></button>
+  <button class="mb" id="mnext" type="button" aria-label="វគ្គបន្ទាប់"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5H19v14h-2.4zM4.5 5.6v12.8a1 1 0 0 0 1.5.86l8.7-5.56a2 2 0 0 0 0-3.4L6 4.74a1 1 0 0 0-1.5.86z"/></svg></button>
+  <button class="mb" id="mclose" type="button" aria-label="បិទកម្មវិធីចាក់"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="np" id="np" role="dialog" aria-modal="true" aria-labelledby="npTitle" hidden>
+  <div class="npbg"></div><div class="npshade"></div>
+  <div class="npin">
+    <header class="nph"><button class="npi" id="npDown" type="button" aria-label="បិទ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div><small>កំពុងចាក់ពី</small><b id="npFrom">សៀវភៅសំឡេង</b></div><button class="npi" id="npShare" type="button" aria-label="ចែករំលែក"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></header>
+    <div class="npbody">
+      <div class="npart" id="npArt"></div>
+      <div class="npside">
+        <h3 id="npTitle"></h3><p class="npsub" id="npSub"></p>
+        <div class="npseek"><input type="range" id="npSeek" min="0" max="1000" step="1" value="0" aria-label="ទីតាំងសំឡេង"><div class="npt"><span id="npCur">0:00</span><span id="npLeft">-0:00</span></div></div>
+        <div class="npctl"><button class="npi" id="npPrev" type="button" aria-label="វគ្គមុន"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 5h2.4v14H5zM19.5 5.6v12.8a1 1 0 0 1-1.5.86L9.3 13.7a2 2 0 0 1 0-3.4L18 4.74a1 1 0 0 1 1.5.86z"/></svg></button><button class="npi" id="npBack" type="button" aria-label="ថយក្រោយ ១៥ វិនាទី"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3"/><path d="M3.5 3.8v4.4h4.4"/><text x="12" y="15.6" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">15</text></svg></button><button class="npbig" id="npPlay" type="button" aria-label="ចាក់"></button><button class="npi" id="npFwd" type="button" aria-label="ទៅមុខ ៣០ វិនាទី"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.8-6.3"/><path d="M20.5 3.8v4.4h-4.4"/><text x="12" y="15.6" text-anchor="middle" font-size="7.4" font-weight="700" fill="currentColor" stroke="none" font-family="Arial,sans-serif">30</text></svg></button><button class="npi" id="npNext" type="button" aria-label="វគ្គបន្ទាប់"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5H19v14h-2.4zM4.5 5.6v12.8a1 1 0 0 0 1.5.86l8.7-5.56a2 2 0 0 0 0-3.4L6 4.74a1 1 0 0 0-1.5.86z"/></svg></button></div>
+        <div class="nptools"><button class="npchip" id="npSpd" type="button" aria-label="ល្បឿនចាក់">1x</button><button class="npchip" id="npSleep" type="button" aria-haspopup="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 13.2A8.5 8.5 0 1 1 10.8 3.5a6.6 6.6 0 0 0 9.7 9.7z"/></svg><span id="npSleepT">ម៉ោងបិទ</span></button><button class="npchip ic" id="npShuf" type="button" aria-pressed="false" aria-label="ចាក់ចៃដន្យ"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button class="npchip ic" id="npRep" type="button" aria-pressed="false" aria-label="ចាក់ម្តងទៀត"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><b>1</b></button><button class="npchip ic" id="npQ" type="button" aria-pressed="false" aria-label="បញ្ជីបន្ទាប់"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12M4 12h12M4 18h7M17 14.5v6.5l5-3.25z"/></svg></button></div>
+        <div class="npq" id="npQueue" hidden><h4>បន្ទាប់</h4><ol id="npQList"></ol></div>
+        <p class="npdesc" id="npDesc"></p>
+      </div>
+    </div>
+  </div>
+  <div class="npsheet" id="npSleepSheet" hidden><div role="menu" aria-label="ម៉ោងបិទស្វ័យប្រវត្តិ"><h4>ម៉ោងបិទស្វ័យប្រវត្តិ</h4><button class="npopt" type="button" data-sl="15">១៥ នាទី</button><button class="npopt" type="button" data-sl="30">៣០ នាទី</button><button class="npopt" type="button" data-sl="45">៤៥ នាទី</button><button class="npopt" type="button" data-sl="60">១ ម៉ោង</button><button class="npopt" type="button" data-sl="end">ពេលចប់វគ្គនេះ</button><button class="npopt" type="button" data-sl="0">បិទម៉ោងបិទ</button></div></div>
+</div>
 <style>
 .tabbar{display:none}
 @media(max-width:760px){
@@ -630,30 +757,224 @@ $('#closeCart').onclick=closeC;$('#shade').onclick=closeC;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeC();hideInfo();$('#sheet').classList.remove('on')}});
 render();
 
-let cur=0,pos=0,playing=false,spd=1,tick,cat='all';
-const au=new Audio();au.preload='none';
-const catOf=k=>CATS.find(c=>c.k===k);
-const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const pdraw=()=>{const e=eps[cur];{const pi=$('#partImg');if(e.img){if(pi.getAttribute('src')!==e.img)pi.src=e.img;pi.hidden=false}else pi.hidden=true}$('#ptitle').textContent=e.t;$('#ptime').textContent=fmt(pos)+' / '+fmt(e.s);$('#pfill').style.width=Math.min(100,pos/e.s*100)+'%';
-  $('#picon').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
-  document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.ep===cur))};
-au.addEventListener('timeupdate',()=>{pos=au.currentTime;if(au.duration)eps[cur].s=au.duration;pdraw()});
-au.addEventListener('ended',()=>{playing=false;pos=0;pdraw()});
-const play=on=>{playing=on;clearInterval(tick);const e=eps[cur];
-  if(e.src){if(!au.src.endsWith(e.src)){au.src=e.src;au.currentTime=pos}au.playbackRate=spd;if(on)au.play().catch(()=>{playing=false;pdraw();toast('មិនអាចចាក់សំឡេងបាន')});else au.pause()}
-  else{au.pause();if(on)tick=setInterval(()=>{pos+=spd;if(pos>=e.s){pos=0;playing=false;clearInterval(tick)}pdraw()},1000)}
-  pdraw()};
-const drawEps=()=>{
-  $('#cats').innerHTML=CATS.map(c=>{const n=c.k==='all'?eps.length:eps.filter(e=>e.c===c.k).length;return `<button class="cat${c.k===cat?' on':''}" data-cat="${c.k}" aria-pressed="${c.k===cat}"${c.c?` style="--cc:${c.c}"`:''}>${c.t}<span>${n}</span></button>`}).join('');
-  const list=eps.map((e,i)=>[e,i]).filter(([e])=>cat==='all'||e.c===cat);
-  $('#eps').innerHTML=list.map(([e,i])=>{const c=catOf(e.c);return `<button class="ep" data-ep="${i}" style="--cc:${c.c}"><span class="n${e.img?' pic':''}">${e.img?`<img src="${e.img}" alt="" loading="lazy">`:''}<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span><em>${c.t}</em><strong>${e.t}</strong><small>${fmt(e.s)} នាទី</small><p>${e.d}</p></span></button>`}).join('');
-  pdraw()};
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;drawEps()});
-$('#eps').addEventListener('click',e=>{const b=e.target.closest('[data-ep]');if(!b)return;const n=+b.dataset.ep;if(n!==cur){au.pause();au.removeAttribute('src');pos=0}cur=n;play(true);$('#player').scrollIntoView({block:'center'})});
-$('#pplay').onclick=()=>play(!playing);
-$('#pspd').onclick=()=>{spd=spd===1?1.5:spd===1.5?2:1;au.playbackRate=spd;$('#pspd').textContent=spd+'x'};
-$('#pbar').onclick=e=>{const r=e.currentTarget.getBoundingClientRect();pos=Math.floor((e.clientX-r.left)/r.width*eps[cur].s);if(eps[cur].src&&au.src)au.currentTime=pos;pdraw()};
-drawEps();
+/* ===== Audiobook player (music-app style): list, mini player, full-screen "now playing" ===== */
+Object.assign(I18N,{"វគ្គណែនាំ":["Featured episode","精选节目"],"ស្តាប់ឥឡូវ":["Listen now","立即收听"],"ផ្អាក":["Pause","暂停"],"ស្តាប់បន្ត":["Continue listening","继续收听"],"បញ្ជីវគ្គ":["Episodes","节目列表"],"ចាក់ទាំងអស់":["Play all","全部播放"],"ចាក់ចៃដន្យ":["Shuffle","随机播放"],"✓ បានស្តាប់ចប់":["✓ Finished","✓ 已听完"],"កំពុងចាក់ពី":["Playing from","正在播放"],"ម៉ោងបិទ":["Sleep","定时"],"ម៉ោងបិទស្វ័យប្រវត្តិ":["Sleep timer","定时关闭"],"១៥ នាទី":["15 minutes","15 分钟"],"៣០ នាទី":["30 minutes","30 分钟"],"៤៥ នាទី":["45 minutes","45 分钟"],"១ ម៉ោង":["1 hour","1 小时"],"ពេលចប់វគ្គនេះ":["End of this episode","本集结束时"],"បិទម៉ោងបិទ":["Turn timer off","关闭定时"],"ចប់វគ្គ":["End of episode","本集结束"],"បន្ទាប់":["Up next","接下来"],"ចប់បញ្ជីហើយ":["End of the list","已到列表末尾"],"បានកំណត់ម៉ោងបិទ":["Sleep timer set","已设置定时关闭"],"បានបិទម៉ោងបិទ":["Sleep timer off","已关闭定时"],"ម៉ោងបិទ៖ បានផ្អាកការចាក់":["Sleep timer: playback paused","定时关闭：已暂停播放"],"បានចម្លងតំណ":["Link copied","已复制链接"],"មិនទាន់មានវគ្គក្នុងប្រភេទនេះ":["No episodes in this category yet","此类别暂无节目"],"ស្តាប់គ្រប់ពេល គ្រប់ទីកន្លែង · ចាក់បន្តពីកន្លែងដែលអ្នកឈប់":["Listen anytime, anywhere · pick up where you left off","随时随地收听 · 从上次停下的地方继续"]});
+PAT.push([/^នៅសល់ (\d+) នាទី$/,m=>LANG==='en'?`${m[1]} min left`:`剩余 ${m[1]} 分钟`]);
+eps.forEach((e,i)=>{if(!e.id)e.id='demo'+i});
+const LSG=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const LSS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+const catOf=k=>CATS.find(c=>c.k===k)||{k,t:'សៀវភៅសំឡេង',c:'#e3be63'};
+const plain=s=>{const d=document.createElement('textarea');d.innerHTML=s||'';return d.value};
+const ICON={play:'<path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/>',pause:'<path d="M6.5 5h4v14h-4zM13.5 5h4v14h-4z"/>'};
+const svg=(d,s=22,c='')=>`<svg${c?` class="${c}"`:''} width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`;
+const art=e=>e.img?`<img src="${e.img}" alt="" loading="lazy">`:`<span class="aph" style="--cc:${catOf(e.c).c}"><img src="img/logo-sm.png" alt=""></span>`;
+const SPEEDS=[0.75,1,1.25,1.5,2];
+let cat='all',cur=-1,playing=false,spd=LSG('smer-spd',1),queue=[],shuffle=false,repeat=0,sleepAt=0,sleepEnd=false,simT=0,simPos=0,lastSave=0,dragging=false,opened=false;
+if(!SPEEDS.includes(spd))spd=1;
+const PROG=LSG('smer-prog',{});           /* id -> [seconds, time]; seconds -1 = finished */
+const au=new Audio();au.preload='metadata';
+const E=()=>eps[cur];
+const durOf=e=>e&&e===E()&&e.src&&isFinite(au.duration)&&au.duration>0?au.duration:(e&&e.s)||0;
+const posNow=()=>{const e=E();return !e?0:e.src?(au.currentTime||0):simPos};
+const listIdx=()=>eps.map((e,i)=>i).filter(i=>cat==='all'||eps[i].c===cat);
+const allIdx=()=>eps.map((e,i)=>i);
+function saveProg(force){const e=E();if(!e)return;const n=Date.now();if(!force&&n-lastSave<4000)return;lastSave=n;const p=posNow(),d=durOf(e);
+  if(p>3&&(!d||p<d-8))PROG[e.id]=[Math.floor(p),n];LSS('smer-prog',PROG)}
+
+function load(i,auto){
+  if(i==null||!eps[i])return;
+  saveProg(true);clearInterval(simT);cur=i;const e=eps[i];const pr=PROG[e.id];const start=pr&&pr[0]>0?pr[0]:0;
+  if(e.src){au.src=e.src;au.defaultPlaybackRate=spd;au.playbackRate=spd;
+    if(start)au.addEventListener('loadedmetadata',()=>{try{au.currentTime=start}catch(_){}},{once:true});au.load()}
+  else{au.pause();au.removeAttribute('src');simPos=start}
+  LSS('smer-last',e.id);
+  $('#mini').hidden=false;document.body.classList.add('hasmini');
+  meta();drawList();tick(true);
+  if(auto)setPlay(true);else{playing=false;paint()}
+}
+function setPlay(on){
+  const e=E();if(!e){if(on)playList(listIdx(),0);return}
+  if(e.src){if(on){au.playbackRate=spd;const p=au.play();if(p)p.catch(()=>{playing=false;paint()})}else au.pause()}
+  else{clearInterval(simT);playing=on;if(on){if(simPos>=e.s)simPos=0;simT=setInterval(()=>{simPos+=spd;if(simPos>=e.s){simPos=e.s;ended()}else tick()},1000)}paint();saveProg(true)}
+}
+function ended(){
+  const e=E();clearInterval(simT);playing=false;if(e){PROG[e.id]=[-1,Date.now()];LSS('smer-prog',PROG)}
+  if(sleepEnd){sleepEnd=false;sleepUI();paint();drawList();toast('ម៉ោងបិទ៖ បានផ្អាកការចាក់');return}
+  if(repeat===2){seek(0);setPlay(true);return}
+  next(true);
+}
+function next(auto){
+  if(cur<0)return;if(!queue.length)queue=listIdx();
+  let n;const qi=queue.indexOf(cur);
+  if(shuffle&&queue.length>1){do n=queue[Math.floor(Math.random()*queue.length)];while(n===cur)}
+  else n=queue[qi+1];
+  if(n==null){if(repeat===1||!auto)n=queue[0];else{playing=false;seek(0);paint();drawList();return}}
+  load(n,true);
+}
+function prev(){
+  if(cur<0)return;if(posNow()>5){seek(0);return}
+  if(!queue.length)queue=listIdx();const qi=queue.indexOf(cur);
+  load(qi>0?queue[qi-1]:queue[queue.length-1],true);
+}
+function seek(t){const e=E();if(!e)return;const d=durOf(e);t=Math.max(0,d?Math.min(d-0.5,t):t);
+  if(e.src){try{au.currentTime=t}catch(_){}}else simPos=t;tick(true)}
+function playList(list,k,shuf){if(!list.length)return;queue=list.slice();
+  load(shuf?list[Math.floor(Math.random()*list.length)]:list[k||0],true)}
+
+au.addEventListener('play',()=>{playing=true;paint()});
+au.addEventListener('pause',()=>{playing=false;paint();saveProg(true)});
+au.addEventListener('timeupdate',()=>tick());
+au.addEventListener('loadedmetadata',()=>{const e=E();if(e&&isFinite(au.duration))e.s=Math.round(au.duration);tick(true)});
+au.addEventListener('waiting',()=>$('#np').classList.add('wait'));
+['playing','canplay','pause','error','emptied'].forEach(t=>au.addEventListener(t,()=>$('#np').classList.remove('wait')));
+au.addEventListener('ended',ended);
+au.addEventListener('error',()=>{if(au.getAttribute('src')){playing=false;paint();toast('មិនអាចចាក់សំឡេងបាន')}});
+
+/* ui */
+function meta(){
+  const e=E();if(!e)return;const c=catOf(e.c);
+  $('#mart').innerHTML=art(e);$('#mtitle').innerHTML=e.t;$('#msub').innerHTML=`<span>${c.t}</span>`;
+  $('#npArt').innerHTML=art(e);$('#npTitle').innerHTML=e.t;$('#npSub').innerHTML=`<span>ចឹក ឌីណា</span> · <span>${c.t}</span>`;
+  $('#npDesc').innerHTML=e.d||'';$('#npFrom').innerHTML=`<span>${cat==='all'?'សៀវភៅសំឡេង':catOf(cat).t}</span>`;
+  const np=$('#np');np.style.setProperty('--cc',c.c);np.style.setProperty('--npimg',e.img?`url("${e.img}")`:'none');
+  drawQueue();
+  if('mediaSession' in navigator&&window.MediaMetadata){try{
+    const src=new URL(e.img||'img/icon-512.png',location.href).href;
+    navigator.mediaSession.metadata=new MediaMetadata({title:plain(e.t),artist:'ចឹក ឌីណា · ស្មេរអង្គរ',album:c.t,artwork:[{src,sizes:'512x512'}]})}catch(_){}}
+}
+function paint(){
+  const L=$('#eps');L.classList.toggle('playing',playing);
+  document.querySelectorAll('#eps [data-ep],#npQList [data-ep]').forEach(b=>b.classList.toggle('cur',+b.dataset.ep===cur));
+  $('#mplay').innerHTML=svg(playing?ICON.pause:ICON.play,22);$('#mplay').setAttribute('aria-label',playing?'ផ្អាក':'ចាក់');
+  $('#npPlay').innerHTML=svg(playing?ICON.pause:ICON.play,34);$('#npPlay').setAttribute('aria-label',playing?'ផ្អាក':'ចាក់');
+  $('#np').classList.toggle('playing',playing);
+  const hb=$('#heroPlay');if(hb){const on=playing&&cur===+hb.dataset.hero;hb.innerHTML=svg(on?ICON.pause:ICON.play,20)+`<span>${on?'ផ្អាក':'ស្តាប់ឥឡូវ'}</span>`}
+  if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=cur<0?'none':playing?'playing':'paused'}catch(_){}
+}
+function tick(force){
+  const e=E();if(!e)return;const p=posNow(),d=durOf(e)||0,pc=d?Math.min(100,p/d*100):0;
+  $('#mprog').style.width=pc+'%';
+  if(!dragging){const s=$('#npSeek');s.value=d?Math.round(p/d*1000):0;s.style.setProperty('--p',pc+'%');$('#npCur').textContent=fmt(p);$('#npLeft').textContent='-'+fmt(Math.max(0,d-p))}
+  if(playing)saveProg(force);
+  if(sleepAt){if(Date.now()>=sleepAt){sleepAt=0;setPlay(false);sleepUI();toast('ម៉ោងបិទ៖ បានផ្អាកការចាក់')}else sleepUI()}
+  if('mediaSession' in navigator&&e.src&&d&&isFinite(d)){const n=Date.now();if(force||n-(tick.ms||0)>4000){tick.ms=n;try{navigator.mediaSession.setPositionState({duration:d,playbackRate:spd,position:Math.min(p,d)})}catch(_){}}}
+}
+function sleepUI(){
+  const b=$('#npSleep'),t=$('#npSleepT');let s='ម៉ោងបិទ';
+  if(sleepAt)s=Math.max(1,Math.ceil((sleepAt-Date.now())/60000))+' នាទី';else if(sleepEnd)s='ចប់វគ្គ';
+  if(t.textContent!==s)t.textContent=s;b.classList.toggle('on',!!(sleepAt||sleepEnd));
+}
+const modeUI=()=>{$('#npShuf').setAttribute('aria-pressed',shuffle);const r=$('#npRep');r.setAttribute('aria-pressed',repeat>0);r.classList.toggle('one',repeat===2);$('#npSpd').textContent=spd+'x'};
+
+function drawList(){
+  const L=listIdx();
+  $('#cats').innerHTML=CATS.map(c=>{const n=c.k==='all'?eps.length:eps.filter(e=>e.c===c.k).length;if(!n&&c.k!=='all'&&c.k!==cat)return '';return `<button class="cat${c.k===cat?' on':''}" data-cat="${c.k}" aria-pressed="${c.k===cat}"${c.c?` style="--cc:${c.c}"`:''}>${c.t}<span>${n}</span></button>`}).join('');
+  $('#tlcount').textContent=L.length;
+  $('#eps').innerHTML=L.map((i,n)=>{const e=eps[i],c=catOf(e.c),pr=PROG[e.id];let pb='';
+    if(pr&&pr[0]===-1)pb='<span class="tdone">✓ បានស្តាប់ចប់</span>';
+    else if(pr&&pr[0]>0&&e.s)pb=`<span class="tpb"><i style="width:${Math.min(100,pr[0]/e.s*100).toFixed(1)}%"></i></span>`;
+    return `<li><button class="tr" type="button" data-ep="${i}" style="--cc:${c.c}"><span class="tno"><b>${n+1}</b><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></span><span class="tart">${art(e)}</span><span class="tmeta"><strong>${e.t}</strong><small><em>${c.t}</em> · ${fmt(e.s)}</small>${pb}</span><span class="tgo" aria-hidden="true">${svg(ICON.play,18,'ipl')}${svg(ICON.pause,18,'ip')}</span></button></li>`}).join('')
+    ||'<li class="note" style="padding:14px">មិនទាន់មានវគ្គក្នុងប្រភេទនេះ</li>';
+  drawHero();drawCont();paint();
+}
+function drawHero(){
+  const h=$('#ahero'),e=eps[0];if(!e){h.hidden=true;return}h.hidden=false;const c=catOf(e.c);
+  h.style.setProperty('--hb',e.img?`url("${e.img}")`:'none');h.style.setProperty('--cc',c.c);
+  h.innerHTML=`<div class="har">${art(e)}</div><div><small class="hlab">វគ្គណែនាំ</small><h3>${e.t}</h3>${e.d?`<p>${e.d}</p>`:''}<div class="hmeta"><em>${c.t}</em> · ${fmt(e.s)}</div><div class="hbtns"><button class="abtn pri" type="button" id="heroPlay" data-hero="0"></button></div></div>`;
+}
+function drawCont(){
+  const list=eps.map((e,i)=>[e,i,PROG[e.id]]).filter(x=>x[2]&&x[2][0]>0).sort((a,b)=>b[2][1]-a[2][1]).slice(0,10);
+  $('#acont').hidden=!list.length;
+  $('#arow').innerHTML=list.map(([e,i,p])=>{const left=Math.max(1,Math.round(((e.s||0)-p[0])/60));
+    return `<button class="acard" type="button" data-ep="${i}"><span class="aart">${art(e)}<span class="abadge">${svg(ICON.play,16)}</span><span class="apb"><i style="width:${e.s?Math.min(100,p[0]/e.s*100).toFixed(1):0}%"></i></span></span><strong>${e.t}</strong><small>នៅសល់ ${left} នាទី</small></button>`}).join('');
+}
+function drawQueue(){
+  const q=queue.length?queue:listIdx(),k=q.indexOf(cur);
+  const up=(k>=0?q.slice(k+1).concat(repeat===1?q.slice(0,k):[]):q).slice(0,40);
+  $('#npQList').innerHTML=up.map(i=>{const e=eps[i],c=catOf(e.c);return `<li><button class="qr" type="button" data-ep="${i}" style="--cc:${c.c}"><span class="qart">${art(e)}</span><span><strong>${e.t}</strong><small><em>${c.t}</em> · ${fmt(e.s)}</small></span></button></li>`}).join('')||'<li class="qnone">ចប់បញ្ជីហើយ</li>';
+}
+
+/* full-screen player */
+let npFocus=null;
+function openNP(){
+  if(cur<0)return;const np=$('#np');if(!np.hidden&&np.classList.contains('on'))return;
+  npFocus=document.activeElement;np.hidden=false;np.style.transform='';document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>np.classList.add('on')));
+  try{history.pushState({np:1},'')}catch(_){}
+  setTimeout(()=>$('#npDown').focus({preventScroll:true}),80);
+}
+function closeNP(fromPop){
+  const np=$('#np');if(np.hidden)return;
+  if(!fromPop&&history.state&&history.state.np){history.back();return}
+  np.classList.remove('on');np.style.transform='';document.body.style.overflow='';$('#npSleepSheet').hidden=true;
+  setTimeout(()=>{if(!np.classList.contains('on'))np.hidden=true},400);
+  if(npFocus&&npFocus.focus&&document.contains(npFocus))npFocus.focus({preventScroll:true});
+}
+addEventListener('popstate',()=>{if(!$('#np').hidden)closeNP(true)});
+{let y0=null,dy=0;const np=$('#np'),inner=np.querySelector('.npin');
+ np.addEventListener('touchstart',e=>{if(e.target.closest('input,.npq,.npsheet')||inner.scrollTop>0){y0=null;return}y0=e.touches[0].clientY;dy=0;np.style.transition='none'},{passive:true});
+ np.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);np.style.transform=dy?`translateY(${dy}px)`:''},{passive:true});
+ np.addEventListener('touchend',()=>{if(y0==null)return;y0=null;np.style.transition='';if(dy>110)closeNP();else np.style.transform=''})}
+
+/* events */
+const firstOpen=()=>{if(!opened){opened=true;openNP()}};
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('#eps [data-ep],#arow [data-ep],#npQList [data-ep]');
+  if(t){const i=+t.dataset.ep;if(i===cur)setPlay(!playing);else{if(!t.closest('#npQList'))queue=t.closest('#eps')?listIdx():allIdx();load(i,true)}if(!t.closest('#np'))firstOpen();return}
+  const hb=ev.target.closest('#heroPlay');if(hb){const i=+hb.dataset.hero;if(i===cur)setPlay(!playing);else{queue=allIdx();load(i,true);firstOpen()}return}
+  const sl=ev.target.closest('[data-sl]');if(sl){const v=sl.dataset.sl;sleepEnd=v==='end';sleepAt=v!=='end'&&+v?Date.now()+v*60000:0;$('#npSleepSheet').hidden=true;sleepUI();toast(sleepAt||sleepEnd?'បានកំណត់ម៉ោងបិទ':'បានបិទម៉ោងបិទ');return}
+  if(ev.target.id==='npSleepSheet')$('#npSleepSheet').hidden=true;
+});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;drawList()});
+$('#aPlayAll').onclick=()=>{shuffle=false;modeUI();playList(listIdx(),0);firstOpen()};
+$('#aShuffle').onclick=()=>{shuffle=true;modeUI();playList(listIdx(),0,true);firstOpen()};
+$('#mopen').onclick=openNP;
+$('#mplay').onclick=()=>setPlay(!playing);
+$('#mnext').onclick=()=>next(false);
+$('#mclose').onclick=()=>{setPlay(false);clearInterval(simT);saveProg(true);cur=-1;playing=false;$('#mini').hidden=true;document.body.classList.remove('hasmini');try{localStorage.removeItem('smer-last')}catch(_){}
+  if(au.getAttribute('src')){au.removeAttribute('src');au.load()}paint();drawCont()};
+$('#npDown').onclick=()=>closeNP();
+$('#npPlay').onclick=()=>setPlay(!playing);
+$('#npPrev').onclick=prev;$('#npNext').onclick=()=>next(false);
+$('#npBack').onclick=()=>seek(posNow()-15);$('#npFwd').onclick=()=>seek(posNow()+30);
+$('#npSpd').onclick=()=>{spd=SPEEDS[(SPEEDS.indexOf(spd)+1)%SPEEDS.length];au.playbackRate=spd;au.defaultPlaybackRate=spd;LSS('smer-spd',spd);modeUI();tick(true)};
+$('#npShuf').onclick=()=>{shuffle=!shuffle;modeUI()};
+$('#npRep').onclick=()=>{repeat=(repeat+1)%3;modeUI();drawQueue()};
+$('#npQ').onclick=()=>{const q=$('#npQueue');q.hidden=!q.hidden;$('#npQ').setAttribute('aria-pressed',!q.hidden);if(!q.hidden){drawQueue();paint()}};
+$('#npSleep').onclick=()=>{const s=$('#npSleepSheet');s.hidden=false;s.querySelectorAll('[data-sl]').forEach(b=>b.classList.toggle('on',sleepEnd?b.dataset.sl==='end':false));s.querySelector('[data-sl]').focus()};
+$('#npShare').onclick=async()=>{const e=E();if(!e)return;const url=location.origin+location.pathname+'#ep='+encodeURIComponent(e.id);
+  if(navigator.share){try{await navigator.share({title:plain(e.t),text:plain(e.t)+' · ស្មេរអង្គរ',url})}catch(_){}return}
+  try{await navigator.clipboard.writeText(url);toast('បានចម្លងតំណ')}catch(_){toast(url)}};
+{const s=$('#npSeek');
+ s.addEventListener('input',()=>{dragging=true;const e=E(),d=durOf(e),p=s.value/1000*d;s.style.setProperty('--p',s.value/10+'%');$('#npCur').textContent=fmt(p);$('#npLeft').textContent='-'+fmt(d-p)});
+ s.addEventListener('change',()=>{const d=durOf(E());dragging=false;seek(s.value/1000*d);saveProg(true)})}
+document.addEventListener('keydown',e=>{
+  const np=$('#np');if(np.hidden)return;
+  if(e.key==='Escape'){if(!$('#npSleepSheet').hidden)$('#npSleepSheet').hidden=true;else closeNP();return}
+  if(e.target.closest('input,textarea,button'))return;
+  if(e.key===' '||e.key==='k'){e.preventDefault();setPlay(!playing)}
+  else if(e.key==='ArrowLeft')seek(posNow()-15);else if(e.key==='ArrowRight')seek(posNow()+30);
+});
+if('mediaSession' in navigator){const ms=navigator.mediaSession,A=(a,f)=>{try{ms.setActionHandler(a,f)}catch(_){}};
+  A('play',()=>setPlay(true));A('pause',()=>setPlay(false));A('previoustrack',prev);A('nexttrack',()=>next(false));
+  A('seekbackward',d=>seek(posNow()-((d&&d.seekOffset)||15)));A('seekforward',d=>seek(posNow()+((d&&d.seekOffset)||30)));
+  A('seekto',d=>{if(d&&d.seekTime!=null)seek(d.seekTime)})}
+addEventListener('pagehide',()=>saveProg(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveProg(true)});
+
+/* data hooks (called by the live-data loader below) */
+function apReload(prevId){
+  if(prevId!=null){const k=eps.findIndex(e=>e.id===prevId);
+    if(k<0){clearInterval(simT);if(au.getAttribute('src')){au.pause();au.removeAttribute('src');au.load()}cur=-1;playing=false;$('#mini').hidden=true;document.body.classList.remove('hasmini')}
+    else cur=k}
+  queue=[];drawList();if(cur>=0)meta();
+}
+function apReady(){
+  const m=location.hash.match(/^#ep=(.+)$/);const want=m?decodeURIComponent(m[1]):LSG('smer-last','');
+  if(cur<0&&want){const i=eps.findIndex(e=>e.id===want);if(i>=0){queue=allIdx();load(i,false);if(m)openNP()}}
+}
+modeUI();sleepUI();drawList();
 
 /* live data from the admin dashboard (Supabase); the built-in data above stays as the fallback */
 const SB='https://mebplshdudvpdwgwliaa.supabase.co',SK='sb_publishable_PgJ43a5M8SZVoQxN83sc0w_Z-0A0qZM';
@@ -676,11 +997,11 @@ Promise.all([sbGet('books?select=*&published=eq.true&order=sort.asc,created_at.a
     drawBooks();
   }
   if(Array.isArray(ep)&&ep.length){
-    eps.length=0;for(const r of ep)eps.push({c:r.category,t:esc(r.title),d:esc(r.description||''),s:r.duration_sec||0,src:safeUrl(r.audio_url)||undefined,img:safeUrl(r.cover_url)||''});
-    cur=0;pos=0;$('#epsNote').hidden=true;drawEps();
+    const prevId=cur>=0&&eps[cur]?eps[cur].id:null;eps.length=0;for(const r of ep)eps.push({id:String(r.id),c:r.category,t:esc(r.title),d:esc(r.description||''),s:r.duration_sec||0,src:safeUrl(r.audio_url)||undefined,img:safeUrl(r.cover_url)||''});
+    $('#epsNote').hidden=true;apReload(prevId);
   }
   render();
-}).catch(()=>{});
+}).catch(()=>{}).then(()=>apReady());
 
 /* day / night */
 const setMode=m=>{const r=document.documentElement;if(m==='day')r.dataset.mode='day';else delete r.dataset.mode;
