@@ -95,7 +95,9 @@ textarea{resize:vertical;line-height:1.7}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .thumb{width:52px;height:74px;border-radius:4px 8px 8px 4px;object-fit:cover;background:var(--deep)}
-.aud{width:52px;height:52px;border-radius:50%;border:0;background:var(--gold);color:#2a1d05;cursor:pointer;display:grid;place-items:center}
+.aud{position:relative;overflow:hidden;width:52px;height:52px;border-radius:12px;border:0;background:var(--gold);color:#2a1d05;cursor:pointer;display:grid;place-items:center}
+.aud img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aud svg{position:relative;padding:3px;border-radius:50%;background:rgba(255,255,255,.8);width:22px;height:22px}
 .t1{font-weight:700;line-height:1.5}
 .t2{font-size:13px;color:var(--mute)}
 .chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 9px;border-radius:999px;background:rgba(255,255,255,.08);margin-right:4px}
@@ -149,6 +151,7 @@ textarea{resize:vertical;line-height:1.7}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
 .coverPick{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
+.epc img{height:110px!important;border-radius:14px!important}
 .coverPick img{width:110px;height:158px;object-fit:cover;border-radius:4px 10px 10px 4px;background:var(--deep);border:1px dashed var(--line)}
 .file{display:block;border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute)}
 .file input{display:block;margin:8px auto 0;max-width:100%}
@@ -198,6 +201,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--gold2)}
 <aside class="drawer hide" id="dEp" aria-labelledby="deT">
   <div class="dh"><h2 id="deT">វគ្គសំឡេង</h2><button class="ic" type="button" data-close aria-label="បិទ">✕</button></div>
   <form class="db" id="fEp" novalidate>
+    <div class="coverPick epc"><img id="eCoverImg" alt=""><label class="file">រូប Cover (ការ៉េ 1:1 ល្អបំផុត · JPG/PNG/WebP)<input type="file" id="eCover" accept="image/jpeg,image/png,image/webp"><span class="hint">រូបធំនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ</span></label></div>
     <div class="fld"><label for="eTitle">ចំណងជើង *</label><input id="eTitle" type="text" required></div>
     <div class="g2">
       <div class="fld"><label for="eCat">ប្រភេទ *</label><select id="eCat"></select></div>
@@ -283,7 +287,7 @@ function drawEps(){
   $('#nE').textContent=EPS.length;
   $('#catChips').innerHTML=[['all','ទាំងអស់'],...CATS].map(([k,t])=>`<button type="button" data-cat="${k}" aria-pressed="${k===cat}">${t} ${k==='all'?EPS.length:EPS.filter(e=>e.category===k).length}</button>`).join('');
   const list=EPS.filter(e=>cat==='all'||e.category===cat);
-  $('#epList').innerHTML=list.length?list.map(e=>`<div class="row"><button class="aud" type="button" data-play="${esc(e.audio_url||'')}" aria-label="ស្តាប់" ${e.audio_url?'':'disabled'}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><div><div class="t1">${esc(e.title)}</div><div class="t2">${esc(e.description||'')}</div><div><span class="chip">${CATN[e.category]||esc(e.category)}</span><span class="chip">${fmt(e.duration_sec)}</span>${e.audio_url?'':'<span class="chip sold">គ្មានឯកសារ</span>'}</div></div><span class="price"></span>${pubSwitch('episodes',e.id,e.published)}<div class="acts"><button class="ic" type="button" data-edit="ep" data-id="${esc(e.id)}" aria-label="កែ">${editIc}</button><button class="ic del" type="button" data-del="ep" data-id="${esc(e.id)}" aria-label="លុប">${delIc}</button></div></div>`).join(''):'<p class="empty">មិនទាន់មានវគ្គសំឡេងក្នុងប្រភេទនេះ។ ចុច «+ បន្ថែមវគ្គសំឡេង»។</p>';
+  $('#epList').innerHTML=list.length?list.map(e=>`<div class="row"><button class="aud" type="button" data-play="${esc(e.audio_url||'')}" aria-label="ស្តាប់" ${e.audio_url?'':'disabled'}>${e.cover_url?`<img src="${esc(e.cover_url)}" alt="">`:''}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button><div><div class="t1">${esc(e.title)}</div><div class="t2">${esc(e.description||'')}</div><div><span class="chip">${CATN[e.category]||esc(e.category)}</span><span class="chip">${fmt(e.duration_sec)}</span>${e.audio_url?'':'<span class="chip sold">គ្មានឯកសារ</span>'}</div></div><span class="price"></span>${pubSwitch('episodes',e.id,e.published)}<div class="acts"><button class="ic" type="button" data-edit="ep" data-id="${esc(e.id)}" aria-label="កែ">${editIc}</button><button class="ic del" type="button" data-del="ep" data-id="${esc(e.id)}" aria-label="លុប">${delIc}</button></div></div>`).join(''):'<p class="empty">មិនទាន់មានវគ្គសំឡេងក្នុងប្រភេទនេះ។ ចុច «+ បន្ថែមវគ្គសំឡេង»។</p>';
 }
 
 /* upload with progress */
@@ -332,12 +336,13 @@ $('#bSave').onclick=async()=>{
 };
 $('#eCat').innerHTML=CATS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 function editEp(e){
-  editId=e?e.id:null;newAudio=null;newDur=null;msg($('#eMsg'),'');$('#deT').textContent=e?'កែវគ្គសំឡេង':'វគ្គសំឡេងថ្មី';
+  editId=e?e.id:null;newAudio=null;newDur=null;newCover=null;$('#eCover').value='';$('#eCoverImg').src=(e&&e.cover_url)||'logo-sm.png';msg($('#eMsg'),'');$('#deT').textContent=e?'កែវគ្គសំឡេង':'វគ្គសំឡេងថ្មី';
   val('#eTitle',e&&e.title);val('#eDesc',e&&e.description);val('#eCat',e?e.category:(cat!=='all'?cat:'mot'));val('#eSort',e?e.sort:100);
   $('#ePub').checked=e?e.published:true;$('#eFile').value='';$('#eProgWrap').classList.add('hide');$('#eProg').style.width='0';
   const a=$('#ePrev');if(e&&e.audio_url){a.src=e.audio_url;a.classList.remove('hide');$('#eFileInfo').textContent='ឯកសារបច្ចុប្បន្ន៖ '+fmt(e.duration_sec)+' · ជ្រើសឯកសារថ្មី ដើម្បីជំនួស'}else{a.removeAttribute('src');a.classList.add('hide');$('#eFileInfo').textContent=''}
   openD('#dEp');
 }
+$('#eCover').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>15e6){msg($('#eMsg'),'រូបធំពេក');e.target.value='';return}newCover=f;$('#eCoverImg').src=URL.createObjectURL(f)});
 $('#eFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){msg($('#eMsg'),'ឯកសារធំជាង 50MB');e.target.value='';return}
   newAudio=f;const a=$('#ePrev');a.src=URL.createObjectURL(f);a.classList.remove('hide');
   a.onloadedmetadata=()=>{newDur=Math.round(a.duration)||null;$('#eFileInfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(1)} MB · ${fmt(newDur)} នាទី`};
@@ -349,11 +354,13 @@ $('#eSave').onclick=async()=>{
   const btn=$('#eSave');btn.disabled=true;
   try{
     const row={title,description:$('#eDesc').value.trim()||null,category:$('#eCat').value,sort:parseInt($('#eSort').value,10)||100,published:$('#ePub').checked};
+    if(newCover){msg($('#eMsg'),'កំពុងផ្ទុករូប Cover...',true);row.cover_url=await upload('covers',await shrink(newCover))}
     if(newAudio){$('#eProgWrap').classList.remove('hide');msg($('#eMsg'),'កំពុងផ្ទុកសំឡេង... 0%',true);
       row.audio_url=await upload('audio',newAudio,p=>{$('#eProg').style.width=(p*100).toFixed(0)+'%';msg($('#eMsg'),'កំពុងផ្ទុកសំឡេង... '+(p*100).toFixed(0)+'%',true)});
       row.duration_sec=newDur}
     const {error}=editId?await sb.from('episodes').update(row).eq('id',editId):await sb.from('episodes').insert(row);if(error)throw error;
     if(newAudio&&old){const p=objPath(old.audio_url,'audio');if(p)sb.storage.from('audio').remove([p])}
+    if(newCover&&old){const p=objPath(old.cover_url,'covers');if(p)sb.storage.from('covers').remove([p])}
     closeD();toast('បានរក្សាទុក');loadAll();
   }catch(err){msg($('#eMsg'),ERR(err))}finally{btn.disabled=false}
 };
@@ -367,10 +374,10 @@ document.addEventListener('click',async e=>{
   const ed=e.target.closest('[data-edit]');if(ed){const id=ed.dataset.id;ed.dataset.edit==='book'?editBook(BOOKS.find(x=>x.id===id)):editEp(EPS.find(x=>x.id===id));return}
   const pl=e.target.closest('[data-play]');if(pl){if(!player)player=new Audio();if(player.src===pl.dataset.play&&!player.paused){player.pause();return}player.src=pl.dataset.play;player.play().catch(()=>toast('មិនអាចចាក់បាន'));return}
   const dl=e.target.closest('[data-del]');if(dl){const book=dl.dataset.del==='book',id=dl.dataset.id,item=(book?BOOKS:EPS).find(x=>x.id===id);
-    $('#confT').textContent='លុប «'+item.title+'»?';$('#confP').textContent=book?'សៀវភៅ និងរូបគម្របនឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។ បើចង់លាក់បណ្តោះអាសន្ន សូមបិទ «បង្ហាញ» ជំនួស។':'វគ្គ និងឯកសារសំឡេងនឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។';
+    $('#confT').textContent='លុប «'+item.title+'»?';$('#confP').textContent=book?'សៀវភៅ និងរូបគម្របនឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។ បើចង់លាក់បណ្តោះអាសន្ន សូមបិទ «បង្ហាញ» ជំនួស។':'វគ្គ ឯកសារសំឡេង និងរូប Cover នឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។';
     $('#conf').classList.remove('hide');$('#confNo').focus();
     $('#confYes').onclick=async()=>{$('#conf').classList.add('hide');const {error}=await sb.from(book?'books':'episodes').delete().eq('id',id);if(error)return toast(ERR(error));
-      const p=objPath(book?item.cover_url:item.audio_url,book?'covers':'audio');if(p)sb.storage.from(book?'covers':'audio').remove([p]);toast('បានលុប');loadAll()};
+      const p=objPath(book?item.cover_url:item.audio_url,book?'covers':'audio');if(p)sb.storage.from(book?'covers':'audio').remove([p]);if(!book){const c=objPath(item.cover_url,'covers');if(c)sb.storage.from('covers').remove([c])}toast('បានលុប');loadAll()};
   }
 });
 $('#confNo').onclick=()=>$('#conf').classList.add('hide');

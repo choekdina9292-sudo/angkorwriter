@@ -154,7 +154,11 @@ body{transition:background-color .45s ease,color .45s ease}
 
 <style>
 .player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--deep);border:1px solid var(--line);border-radius:22px;padding:14px 18px;margin-top:clamp(28px,4vw,48px)}
-.player .art{width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--sun),var(--gold));display:grid;place-items:center;color:#2a1d05}
+.player .art{position:relative;overflow:hidden;width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,var(--sun),var(--gold));display:grid;place-items:center;color:#2a1d05}
+.player .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep .n.pic{width:64px;height:64px;border-radius:12px;position:relative;overflow:hidden;background:var(--deep)}
+.ep .n.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep .n.pic svg{position:relative;width:26px;height:26px;padding:5px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff}
 .player small{color:var(--mute);font-size:13px}
 .player strong{display:block;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.14);margin-top:8px;cursor:pointer}
@@ -166,7 +170,7 @@ body{transition:background-color .45s ease,color .45s ease}
 @media(max-width:560px){.player{grid-template-columns:minmax(0,1fr) auto}.player .art{display:none}}
 </style>
 <div class="wrap"><div class="player" id="player">
-  <div class="art"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1v-7H5v-1a7 7 0 0 1 14 0v1h-2v7h1a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9z"/></svg></div>
+  <div class="art"><img id="partImg" alt="" hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 0 0-9 9v5a3 3 0 0 0 3 3h1v-7H5v-1a7 7 0 0 1 14 0v1h-2v7h1a3 3 0 0 0 3-3v-5a9 9 0 0 0-9-9z"/></svg></div>
   <div><small>សៀវភៅសំឡេង · <span class="time" id="ptime">0:00 / 0:00</span></small><strong id="ptitle"></strong><div class="bar" id="pbar"><div id="pfill"></div></div></div>
   <div class="pbtns"><button class="spd" id="pspd" aria-label="ល្បឿន">1x</button><button class="round" id="pplay" aria-label="ចាក់"><svg id="picon" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button></div>
 </div></div>
@@ -630,7 +634,7 @@ let cur=0,pos=0,playing=false,spd=1,tick,cat='all';
 const au=new Audio();au.preload='none';
 const catOf=k=>CATS.find(c=>c.k===k);
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const pdraw=()=>{const e=eps[cur];$('#ptitle').textContent=e.t;$('#ptime').textContent=fmt(pos)+' / '+fmt(e.s);$('#pfill').style.width=Math.min(100,pos/e.s*100)+'%';
+const pdraw=()=>{const e=eps[cur];{const pi=$('#partImg');if(e.img){if(pi.getAttribute('src')!==e.img)pi.src=e.img;pi.hidden=false}else pi.hidden=true}$('#ptitle').textContent=e.t;$('#ptime').textContent=fmt(pos)+' / '+fmt(e.s);$('#pfill').style.width=Math.min(100,pos/e.s*100)+'%';
   $('#picon').innerHTML=playing?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';
   document.querySelectorAll('.ep').forEach(b=>b.classList.toggle('on',+b.dataset.ep===cur))};
 au.addEventListener('timeupdate',()=>{pos=au.currentTime;if(au.duration)eps[cur].s=au.duration;pdraw()});
@@ -642,7 +646,7 @@ const play=on=>{playing=on;clearInterval(tick);const e=eps[cur];
 const drawEps=()=>{
   $('#cats').innerHTML=CATS.map(c=>{const n=c.k==='all'?eps.length:eps.filter(e=>e.c===c.k).length;return `<button class="cat${c.k===cat?' on':''}" data-cat="${c.k}" aria-pressed="${c.k===cat}"${c.c?` style="--cc:${c.c}"`:''}>${c.t}<span>${n}</span></button>`}).join('');
   const list=eps.map((e,i)=>[e,i]).filter(([e])=>cat==='all'||e.c===cat);
-  $('#eps').innerHTML=list.map(([e,i])=>{const c=catOf(e.c);return `<button class="ep" data-ep="${i}" style="--cc:${c.c}"><span class="n"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span><em>${c.t}</em><strong>${e.t}</strong><small>${fmt(e.s)} នាទី</small><p>${e.d}</p></span></button>`}).join('');
+  $('#eps').innerHTML=list.map(([e,i])=>{const c=catOf(e.c);return `<button class="ep" data-ep="${i}" style="--cc:${c.c}"><span class="n${e.img?' pic':''}">${e.img?`<img src="${e.img}" alt="" loading="lazy">`:''}<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><span><em>${c.t}</em><strong>${e.t}</strong><small>${fmt(e.s)} នាទី</small><p>${e.d}</p></span></button>`}).join('');
   pdraw()};
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;drawEps()});
 $('#eps').addEventListener('click',e=>{const b=e.target.closest('[data-ep]');if(!b)return;const n=+b.dataset.ep;if(n!==cur){au.pause();au.removeAttribute('src');pos=0}cur=n;play(true);$('#player').scrollIntoView({block:'center'})});
@@ -672,7 +676,7 @@ Promise.all([sbGet('books?select=*&published=eq.true&order=sort.asc,created_at.a
     drawBooks();
   }
   if(Array.isArray(ep)&&ep.length){
-    eps.length=0;for(const r of ep)eps.push({c:r.category,t:esc(r.title),d:esc(r.description||''),s:r.duration_sec||0,src:safeUrl(r.audio_url)||undefined});
+    eps.length=0;for(const r of ep)eps.push({c:r.category,t:esc(r.title),d:esc(r.description||''),s:r.duration_sec||0,src:safeUrl(r.audio_url)||undefined,img:safeUrl(r.cover_url)||''});
     cur=0;pos=0;$('#epsNote').hidden=true;drawEps();
   }
   render();
