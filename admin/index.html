@@ -141,6 +141,17 @@ textarea{resize:vertical;line-height:1.7}
 
 <style>
 .shade{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20}
+.aip{border:1px dashed var(--gold);border-radius:14px;padding:12px;margin:0 0 14px;background:rgba(227,190,99,.06)}
+.aih{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.aih b{color:var(--gold2)}
+.aih select{width:auto;font-size:14px;padding:6px 10px}
+.aia{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}.aia .hint{flex:1;min-width:200px}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.lrow{display:flex;align-items:center;gap:6px}.lrow label{flex:1}
+.aib,.aiu{font:inherit;font-size:12px;line-height:1.6;padding:2px 10px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold2);cursor:pointer;white-space:nowrap}
+.aiu{border-color:var(--line);color:var(--mute)}
+.aib:disabled,.aiall:disabled{opacity:.5;cursor:wait}
+.aib.spin,.aiall.spin{animation:aipulse 1s ease-in-out infinite}@keyframes aipulse{50%{opacity:.35}}
+.aiflash{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(227,190,99,.25)}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100%);background:var(--bg);border-left:1px solid var(--gold);z-index:21;display:flex;flex-direction:column}
 .dh{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
 .dh h2{margin:0;font-size:18px;color:var(--gold2);flex:1}
@@ -171,6 +182,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--gold2)}
   <div class="dh"><h2 id="dbT">សៀវភៅ</h2><button class="ic" type="button" data-close aria-label="បិទ">✕</button></div>
   <form class="db" id="fBook" novalidate>
     <div class="coverPick"><img id="bCoverImg" alt=""><label class="file">រូបគម្រប (JPG/PNG/WebP ≤ 5MB)<input type="file" id="bCover" accept="image/jpeg,image/png,image/webp"><span class="hint">រូបធំនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ</span></label></div>
+    <div class="aip"><div class="aih"><b>✨ AI ជួយសរសេរ</b><select id="bTone" aria-label="សំឡេងសរសេរ"><option value="sell">ទាក់ទាញ ចង់ទិញ</option><option value="warm">កក់ក្តៅ លើកទឹកចិត្ត</option><option value="calm">ស្ងប់ស្ងាត់ បែបធម៌</option><option value="formal">ផ្លូវការ</option></select></div><textarea id="bNotes" rows="3" aria-label="ប្រាប់ AI ពីសៀវភៅនេះ" placeholder="ប្រាប់ AI ពីសៀវភៅនេះ៖ ប្រធានបទ ចំណុចសំខាន់ៗ អ្នកអានគោលដៅ... (សរសេរខ្លីៗ ឬបិទភ្ជាប់អត្ថបទខ្លះពីសៀវភៅ)"></textarea><div class="aia"><button class="btn sm aiall" type="button" id="bAiAll">✨ សរសេរទាំងអស់</button><span class="hint">សរសេរ ប្រយោគទាក់ទាញ · ពិពណ៌នា · ទទួលបាន · សម្រាប់នរណា។ ឬចុច ✨ AI នៅប្រអប់នីមួយៗ — បើមានអត្ថបទស្រាប់ AI នឹងកែលម្អវា។</span></div></div>
     <div class="fld"><label for="bTitle">ចំណងជើង *</label><input id="bTitle" type="text" required></div>
     <div class="g2">
       <div class="fld"><label for="bSub">ចំណងជើងរង</label><input id="bSub" type="text"></div>
@@ -202,6 +214,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--gold2)}
   <div class="dh"><h2 id="deT">វគ្គសំឡេង</h2><button class="ic" type="button" data-close aria-label="បិទ">✕</button></div>
   <form class="db" id="fEp" novalidate>
     <div class="coverPick epc"><img id="eCoverImg" alt=""><label class="file">រូប Cover (ការ៉េ 1:1 ល្អបំផុត · JPG/PNG/WebP)<input type="file" id="eCover" accept="image/jpeg,image/png,image/webp"><span class="hint">រូបធំនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ</span></label></div>
+    <div class="aip"><div class="aih"><b>✨ AI ជួយសរសេរ</b><select id="eTone" aria-label="សំឡេងសរសេរ"><option value="sell">ទាក់ទាញ ចង់ទិញ</option><option value="warm">កក់ក្តៅ លើកទឹកចិត្ត</option><option value="calm">ស្ងប់ស្ងាត់ បែបធម៌</option><option value="formal">ផ្លូវការ</option></select></div><textarea id="eNotes" rows="3" aria-label="ប្រាប់ AI ពីវគ្គនេះ" placeholder="ប្រាប់ AI ពីវគ្គនេះ៖ និយាយអំពីអ្វី មេរៀនសំខាន់ អ្នកស្តាប់គោលដៅ..."></textarea><div class="aia"><button class="btn sm aiall" type="button" id="eAiAll">✨ សរសេរទាំងអស់</button><span class="hint">សរសេរ ចំណងជើង និងការពិពណ៌នា។ ឬចុច ✨ AI នៅប្រអប់នីមួយៗ។</span></div></div>
     <div class="fld"><label for="eTitle">ចំណងជើង *</label><input id="eTitle" type="text" required></div>
     <div class="g2">
       <div class="fld"><label for="eCat">ប្រភេទ *</label><select id="eCat"></select></div>
@@ -311,7 +324,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();$('#conf').classList.add('hide')}});
 const val=(id,v)=>{$(id).value=v??''};
 function editBook(b){
-  editId=b?b.id:null;newCover=null;msg($('#bMsg'),'');$('#dbT').textContent=b?'កែសៀវភៅ':'សៀវភៅថ្មី';
+  editId=b?b.id:null;newCover=null;aiReset('#dBook','b');msg($('#bMsg'),'');$('#dbT').textContent=b?'កែសៀវភៅ':'សៀវភៅថ្មី';
   val('#bTitle',b&&b.title);val('#bSub',b&&b.subtitle);val('#bAuthor',b?b.author:'ចឹក ឌីណា');val('#bPrice',b?b.price:'');val('#bOld',b&&b.old_price);
   val('#bSort',b?b.sort:(BOOKS.reduce((m,x)=>Math.max(m,x.sort),0)+1));val('#bStatus',b?b.status:'instock');val('#bKind',b?b.kind:'original');
   val('#bHook',b&&b.hook);val('#bDesc',b&&b.description);val('#bLearn',b&&b.learn);val('#bWho',b&&b.who);val('#bIntro',b&&b.intro);val('#bToc',b&&b.toc);
@@ -336,7 +349,7 @@ $('#bSave').onclick=async()=>{
 };
 $('#eCat').innerHTML=CATS.map(([k,t])=>`<option value="${k}">${t}</option>`).join('');
 function editEp(e){
-  editId=e?e.id:null;newAudio=null;newDur=null;newCover=null;$('#eCover').value='';$('#eCoverImg').src=(e&&e.cover_url)||'logo-sm.png';msg($('#eMsg'),'');$('#deT').textContent=e?'កែវគ្គសំឡេង':'វគ្គសំឡេងថ្មី';
+  editId=e?e.id:null;aiReset('#dEp','e');newAudio=null;newDur=null;newCover=null;$('#eCover').value='';$('#eCoverImg').src=(e&&e.cover_url)||'logo-sm.png';msg($('#eMsg'),'');$('#deT').textContent=e?'កែវគ្គសំឡេង':'វគ្គសំឡេងថ្មី';
   val('#eTitle',e&&e.title);val('#eDesc',e&&e.description);val('#eCat',e?e.category:(cat!=='all'?cat:'mot'));val('#eSort',e?e.sort:100);
   $('#ePub').checked=e?e.published:true;$('#eFile').value='';$('#eProgWrap').classList.add('hide');$('#eProg').style.width='0';
   const a=$('#ePrev');if(e&&e.audio_url){a.src=e.audio_url;a.classList.remove('hide');$('#eFileInfo').textContent='ឯកសារបច្ចុប្បន្ន៖ '+fmt(e.duration_sec)+' · ជ្រើសឯកសារថ្មី ដើម្បីជំនួស'}else{a.removeAttribute('src');a.classList.add('hide');$('#eFileInfo').textContent=''}
@@ -364,6 +377,32 @@ $('#eSave').onclick=async()=>{
     closeD();toast('បានរក្សាទុក');loadAll();
   }catch(err){msg($('#eMsg'),ERR(err))}finally{btn.disabled=false}
 };
+/* AI write */
+const AIF={book:{title:'#bTitle',subtitle:'#bSub',hook:'#bHook',description:'#bDesc',learn:'#bLearn',who:'#bWho',intro:'#bIntro'},episode:{title:'#eTitle',description:'#eDesc'}};
+const UNDO={};let aiBusy=false;
+const aiData=kind=>{const d={};for(const[k,s]of Object.entries(AIF[kind]))d[k]=$(s).value;
+  if(kind==='book'){d.author=$('#bAuthor').value;d.type=$('#bKind').value==='translated'?'សៀវភៅបកប្រែ':'សៀវភៅនិពន្ធ';d.toc=$('#bToc').value}else d.category=CATN[$('#eCat').value];return d};
+function setField(sel,v){const el=$(sel);UNDO[sel]=el.value;el.value=v;const u=el.closest('.fld').querySelector('.aiu');if(u)u.hidden=false;el.classList.add('aiflash');setTimeout(()=>el.classList.remove('aiflash'),1500)}
+async function aiRun(kind,field,btn){
+  if(aiBusy)return;const p=kind==='book'?'b':'e',m=$('#'+p+'Msg');aiBusy=true;
+  document.querySelectorAll('.aib,.aiall').forEach(b=>b.disabled=true);btn.classList.add('spin');msg(m,'AI កំពុងសរសេរ... (ប្រហែល ១០–៤០ វិនាទី)',true);
+  try{
+    const {data,error}=await sb.functions.invoke('ai-write',{body:{kind,field,data:aiData(kind),notes:$('#'+p+'Notes').value,tone:$('#'+p+'Tone').value}});
+    if(error){let c='';try{c=(await error.context.json()).error}catch(_){}throw new Error(c||error.message)}
+    if(data&&data.fields){for(const[k,v]of Object.entries(data.fields))if(AIF[kind][k])setField(AIF[kind][k],v)}
+    else if(data&&data.text)setField(AIF[kind][field],data.text);else throw new Error('empty');
+    msg(m,'AI បានសរសេររួច — សូមអាន និងកែតាមចិត្ត មុនចុចរក្សាទុក',true);
+  }catch(e){const c=String(e&&e.message||e);msg(m,c==='no_key'?'AI មិនទាន់បានភ្ជាប់ (ត្រូវដាក់ API key នៅ Supabase)':c==='forbidden'?'គណនីនេះមិនមានសិទ្ធិប្រើ AI':'AI មិនអាចសរសេរបានទេ សូមព្យាយាមម្តងទៀត')}
+  finally{aiBusy=false;document.querySelectorAll('.aib,.aiall').forEach(b=>b.disabled=false);btn.classList.remove('spin')}
+}
+for(const[kind,map]of Object.entries(AIF))for(const[f,sel]of Object.entries(map)){
+  const el=$(sel),lab=el.closest('.fld').querySelector('label'),row=document.createElement('div');row.className='lrow';lab.replaceWith(row);row.append(lab);
+  row.insertAdjacentHTML('beforeend','<button type="button" class="aiu" hidden title="ត្រឡប់ទៅអត្ថបទមុន">↶ ត្រឡប់វិញ</button><button type="button" class="aib" title="AI សរសេរ ឬកែលម្អប្រអប់នេះ">✨ AI</button>');
+  row.querySelector('.aib').onclick=e=>aiRun(kind,f,e.currentTarget);
+  row.querySelector('.aiu').onclick=()=>{if(!(sel in UNDO))return;const v=UNDO[sel];UNDO[sel]=el.value;el.value=v};
+}
+$('#bAiAll').onclick=e=>aiRun('book','all',e.currentTarget);$('#eAiAll').onclick=e=>aiRun('episode','all',e.currentTarget);
+const aiReset=(d,p)=>{$(d).querySelectorAll('.aiu').forEach(b=>b.hidden=true);for(const k in UNDO)delete UNDO[k];$('#'+p+'Notes').value=''};
 $('#addBook').onclick=()=>editBook(null);$('#addEp').onclick=()=>editEp(null);
 
 /* list actions */
