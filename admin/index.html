@@ -163,6 +163,7 @@ textarea{resize:vertical;line-height:1.7}
 @media(max-width:560px){.g2,.g3{grid-template-columns:1fr}}
 .coverPick{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;margin-bottom:12px}
 .epc img{height:110px!important;border-radius:14px!important}
+.pdfPick{margin:0 0 14px}.pdfPick .note{margin:6px 0 0}.linkbtn{border:0;background:none;color:var(--bad);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
 .coverPick img{width:110px;height:158px;object-fit:cover;border-radius:4px 10px 10px 4px;background:var(--deep);border:1px dashed var(--line)}
 .file{display:block;border:1.5px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute)}
 .file input{display:block;margin:8px auto 0;max-width:100%}
@@ -182,6 +183,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--gold2)}
   <div class="dh"><h2 id="dbT">សៀវភៅ</h2><button class="ic" type="button" data-close aria-label="បិទ">✕</button></div>
   <form class="db" id="fBook" novalidate>
     <div class="coverPick"><img id="bCoverImg" alt=""><label class="file">រូបគម្រប (JPG/PNG/WebP ≤ 5MB)<input type="file" id="bCover" accept="image/jpeg,image/png,image/webp"><span class="hint">រូបធំនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ</span></label></div>
+    <div class="pdfPick"><label class="file" for="bPdf">ឯកសារ PDF សៀវភៅ (ជាជម្រើស · ≤ 50MB) — អ្នកអានអាចអាន និងទាញយកពីគេហទំព័រ<input type="file" id="bPdf" accept="application/pdf"></label><p class="note" id="bPdfInfo"></p><div class="prog hide" id="bProgWrap"><div id="bProg"></div></div></div>
     <div class="aip"><div class="aih"><b>✨ AI ជួយសរសេរ</b><select id="bTone" aria-label="សំឡេងសរសេរ"><option value="sell">ទាក់ទាញ ចង់ទិញ</option><option value="warm">កក់ក្តៅ លើកទឹកចិត្ត</option><option value="calm">ស្ងប់ស្ងាត់ បែបធម៌</option><option value="formal">ផ្លូវការ</option></select></div><textarea id="bNotes" rows="3" aria-label="ប្រាប់ AI ពីសៀវភៅនេះ" placeholder="ប្រាប់ AI ពីសៀវភៅនេះ៖ ប្រធានបទ ចំណុចសំខាន់ៗ អ្នកអានគោលដៅ... (សរសេរខ្លីៗ ឬបិទភ្ជាប់អត្ថបទខ្លះពីសៀវភៅ)"></textarea><div class="aia"><button class="btn sm aiall" type="button" id="bAiAll">✨ សរសេរទាំងអស់</button><span class="hint">សរសេរ ប្រយោគទាក់ទាញ · ពិពណ៌នា · ទទួលបាន · សម្រាប់នរណា។ ឬចុច ✨ AI នៅប្រអប់នីមួយៗ — បើមានអត្ថបទស្រាប់ AI នឹងកែលម្អវា។</span></div></div>
     <div class="fld"><label for="bTitle">ចំណងជើង *</label><input id="bTitle" type="text" required></div>
     <div class="g2">
@@ -253,7 +255,7 @@ const ERR=e=>{const m=String(e&&e.message||e||'');if(/Invalid login/i.test(m))re
 
 if(!window.supabase){document.body.innerHTML='<p style="padding:30px">មិនអាចផ្ទុកកម្មវិធីបានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយបើកម្តងទៀត។</p>';return}
 const sb=supabase.createClient(SB,SK,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-let session=null,BOOKS=[],EPS=[],cat='all',mode='login',editId=null,newCover=null,newAudio=null,newDur=null;
+let newPdf=null,dropPdf=false,session=null,BOOKS=[],EPS=[],cat='all',mode='login',editId=null,newCover=null,newAudio=null,newDur=null;
 
 /* auth */
 const setMode=m=>{mode=m;$('#authTitle').textContent={login:'ចូលផ្ទាំងគ្រប់គ្រង',signup:'បង្កើតគណនីអ្នកគ្រប់គ្រង',forgot:'ភ្លេចពាក្យសម្ងាត់'}[m];
@@ -324,13 +326,15 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.tar
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();$('#conf').classList.add('hide')}});
 const val=(id,v)=>{$(id).value=v??''};
 function editBook(b){
-  editId=b?b.id:null;newCover=null;aiReset('#dBook','b');msg($('#bMsg'),'');$('#dbT').textContent=b?'កែសៀវភៅ':'សៀវភៅថ្មី';
+  editId=b?b.id:null;newCover=null;newPdf=null;dropPdf=false;$('#bPdf').value='';$('#bProgWrap').classList.add('hide');pdfInfo(b&&b.pdf_url);aiReset('#dBook','b');msg($('#bMsg'),'');$('#dbT').textContent=b?'កែសៀវភៅ':'សៀវភៅថ្មី';
   val('#bTitle',b&&b.title);val('#bSub',b&&b.subtitle);val('#bAuthor',b?b.author:'ចឹក ឌីណា');val('#bPrice',b?b.price:'');val('#bOld',b&&b.old_price);
   val('#bSort',b?b.sort:(BOOKS.reduce((m,x)=>Math.max(m,x.sort),0)+1));val('#bStatus',b?b.status:'instock');val('#bKind',b?b.kind:'original');
   val('#bHook',b&&b.hook);val('#bDesc',b&&b.description);val('#bLearn',b&&b.learn);val('#bWho',b&&b.who);val('#bIntro',b&&b.intro);val('#bToc',b&&b.toc);
   $('#bPub').checked=b?b.published:false;$('#bCoverImg').src=(b&&b.cover_url)||'logo-sm.png';$('#bCover').value='';openD('#dBook');
 }
 $('#bCover').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>15e6){msg($('#bMsg'),'រូបធំពេក');e.target.value='';return}newCover=f;$('#bCoverImg').src=URL.createObjectURL(f)});
+function pdfInfo(url){const el=$('#bPdfInfo');el.innerHTML=url?`PDF បច្ចុប្បន្ន៖ <a href="${esc(url)}" target="_blank" rel="noopener">បើកមើល</a> · <button type="button" class="linkbtn" id="bPdfDrop">ដក PDF ចេញ</button>`:'មិនទាន់មាន PDF';const d=$('#bPdfDrop');if(d)d.onclick=()=>{dropPdf=true;newPdf=null;$('#bPdf').value='';el.textContent='PDF នឹងត្រូវដកចេញ ពេលរក្សាទុក'}}
+$('#bPdf').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){msg($('#bMsg'),'PDF ធំជាង 50MB');e.target.value='';return}newPdf=f;dropPdf=false;$('#bPdfInfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(1)} MB`});
 $('#bSave').onclick=async()=>{
   const title=$('#bTitle').value.trim(),price=parseFloat($('#bPrice').value);
   if(!title)return msg($('#bMsg'),'សូមបញ្ចូលចំណងជើង');if(!(price>=0))return msg($('#bMsg'),'សូមបញ្ចូលតម្លៃ');
@@ -341,9 +345,12 @@ $('#bSave').onclick=async()=>{
       learn:$('#bLearn').value.trim()||null,who:$('#bWho').value.trim()||null,intro:$('#bIntro').value.trim()||null,toc:$('#bToc').value.trim()||null,published:$('#bPub').checked};
     const old=editId&&BOOKS.find(x=>x.id===editId);
     if(newCover){msg($('#bMsg'),'កំពុងផ្ទុករូបគម្រប...',true);row.cover_url=await upload('covers',await shrink(newCover))}
+    if(newPdf){$('#bProgWrap').classList.remove('hide');row.pdf_url=await upload('books',newPdf,p=>{$('#bProg').style.width=(p*100).toFixed(0)+'%';msg($('#bMsg'),'កំពុងផ្ទុក PDF... '+(p*100).toFixed(0)+'%',true)})}
+    else if(dropPdf)row.pdf_url=null;
     const q=editId?sb.from('books').update(row).eq('id',editId):sb.from('books').insert({...row,slug:'bk-'+Date.now().toString(36)});
     const {error}=await q;if(error)throw error;
     if(newCover&&old){const p=objPath(old.cover_url,'covers');if(p)sb.storage.from('covers').remove([p])}
+    if((newPdf||dropPdf)&&old){const p=objPath(old.pdf_url,'books');if(p)sb.storage.from('books').remove([p])}
     closeD();toast('បានរក្សាទុក');loadAll();
   }catch(err){msg($('#bMsg'),ERR(err))}finally{btn.disabled=false}
 };
@@ -416,7 +423,7 @@ document.addEventListener('click',async e=>{
     $('#confT').textContent='លុប «'+item.title+'»?';$('#confP').textContent=book?'សៀវភៅ និងរូបគម្របនឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។ បើចង់លាក់បណ្តោះអាសន្ន សូមបិទ «បង្ហាញ» ជំនួស។':'វគ្គ ឯកសារសំឡេង និងរូប Cover នឹងត្រូវលុប ហើយមិនអាចយកមកវិញបានទេ។';
     $('#conf').classList.remove('hide');$('#confNo').focus();
     $('#confYes').onclick=async()=>{$('#conf').classList.add('hide');const {error}=await sb.from(book?'books':'episodes').delete().eq('id',id);if(error)return toast(ERR(error));
-      const p=objPath(book?item.cover_url:item.audio_url,book?'covers':'audio');if(p)sb.storage.from(book?'covers':'audio').remove([p]);if(!book){const c=objPath(item.cover_url,'covers');if(c)sb.storage.from('covers').remove([c])}toast('បានលុប');loadAll()};
+      const p=objPath(book?item.cover_url:item.audio_url,book?'covers':'audio');if(p)sb.storage.from(book?'covers':'audio').remove([p]);if(book){const q=objPath(item.pdf_url,'books');if(q)sb.storage.from('books').remove([q])}if(!book){const c=objPath(item.cover_url,'covers');if(c)sb.storage.from('covers').remove([c])}toast('បានលុប');loadAll()};
   }
 });
 $('#confNo').onclick=()=>$('#conf').classList.add('hide');
