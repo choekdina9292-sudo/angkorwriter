@@ -525,6 +525,8 @@ body.hasmini{padding-bottom:96px}.hasmini .toast{bottom:104px}
 .rdbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 10px calc(40px + env(safe-area-inset-bottom,0px))}
 .pg{position:relative;width:min(100%,760px);aspect-ratio:1000/1417;margin:0 auto 12px;background:#fff;border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.35);overflow:hidden;-webkit-user-select:none;user-select:none}
 .pg::before{content:attr(data-n);position:absolute;inset:0;display:grid;place-items:center;color:#c8c8c8;font:600 14px Arial,sans-serif}
+.pg:not(.ok)::after{content:"";position:absolute;left:50%;top:calc(50% + 26px);width:22px;height:22px;margin-left:-11px;border-radius:50%;border:2.5px solid #e6e1d6;border-top-color:#c9a24a;animation:pgspin .8s linear infinite}@keyframes pgspin{to{transform:rotate(360deg)}}
+.pg.ok::before{display:none}
 .pg img{position:relative;display:block;width:100%;height:100%;-webkit-user-drag:none;-webkit-touch-callout:none;pointer-events:none}
 .pg img:not([src]){visibility:hidden}
 .paywall{width:min(100%,560px);margin:10px auto 30px;background:#fffaf2;color:#1b2333;border-radius:20px;padding:22px 18px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -1047,22 +1049,22 @@ function rdPay(k){
   <li><b>ផ្ញើរូបបង្កាន់ដៃមកតាម Telegram</b><a class="btn tgbtn" href="${tg}" target="_blank" rel="noopener">ផ្ញើតាម Telegram</a></li>
   <li><b>បញ្ចូលលេខកូដ ដែលអ្នកទទួលបាន</b><form class="pwf" id="rdForm"><input id="rdIn" type="text" inputmode="latin" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD2345" aria-label="លេខកូដ"><button class="btn sun" type="submit">បើកអាន</button></form><p class="pwm" id="rdMsg" role="status"></p></li></ol></div>`;
 }
-function rdPages(from,to){let h='';for(let i=from;i<=to;i++)h+=`<div class="pg" data-n="${i}"><img alt="" draggable="false"></div>`;return h}
+function rdPages(from,to){const sk=(items[RD.k].read.skip||[]);let h='';for(let i=from;i<=to;i++)if(!sk.includes(i))h+=`<div class="pg" data-n="${i}"><img alt="" draggable="false"></div>`;return h}
 async function rdLoad(img,n){
   const r=items[RD.k].read;
-  if(n<=r.free){img.src=`${r.dir}/p${pad3(n)}.webp`;return}
+  if(n<=r.free){img.onload=()=>img.parentElement.classList.add('ok');img.src=`${r.dir}/p${pad3(n)}.webp`;return}
   if(!RD.key)return;
   try{const res=await fetch(`${r.dir}/x${pad3(n)}.bin`);const buf=new Uint8Array(await res.arrayBuffer());
     const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},RD.key,buf.slice(12));
-    const u=URL.createObjectURL(new Blob([out],{type:'image/webp'}));img.onload=()=>setTimeout(()=>URL.revokeObjectURL(u),2000);img.src=u}
+    const u=URL.createObjectURL(new Blob([out],{type:'image/webp'}));img.onload=()=>{img.parentElement.classList.add('ok');setTimeout(()=>URL.revokeObjectURL(u),2000)};img.src=u}
   catch(_){img.closest('.pg').dataset.err='1'}
 }
 function rdWatch(){
   const body=$('#rdBody');
   RD.load&&RD.load.disconnect();RD.cur&&RD.cur.disconnect();
-  RD.load=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){RD.load.unobserve(e.target);rdLoad(e.target.firstChild,+e.target.dataset.n)}},{root:body,rootMargin:'1600px 0px'});
+  RD.load=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){RD.load.unobserve(e.target);const n=+e.target.dataset.n;if(n>items[RD.k].read.free&&!RD.key)continue;e.target.dataset.done=1;rdLoad(e.target.firstChild,n)}},{root:body,rootMargin:'1600px 0px'});
   RD.cur=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const n=+e.target.dataset.n,r=items[RD.k].read;$('#rdP').textContent=`${n} / ${r.pages}`;$('#rdBar').style.width=(n/r.pages*100)+'%';try{localStorage.setItem('smer-rpos-'+RD.k,n)}catch(_){}}},{root:body,rootMargin:'-45% 0px -54% 0px'});
-  body.querySelectorAll('.pg').forEach(p=>{if(!p.dataset.w){p.dataset.w=1;RD.load.observe(p)}RD.cur.observe(p)});
+  body.querySelectorAll('.pg').forEach(p=>{if(!p.dataset.done)RD.load.observe(p);RD.cur.observe(p)});
 }
 function rdLockUI(){const open=RD.key&&RD.forK===RD.k;const l=$('#rdLock');l.textContent=open?'អានបានទាំងអស់':'អានឥតគិតថ្លៃ';l.classList.toggle('on',!!open)}
 function rdOpenAll(){
@@ -1122,7 +1124,7 @@ Promise.all([sbGet('books?select=*&published=eq.true&order=sort.asc,created_at.a
     for(const r of bk){const k=String(r.slug);const old=items[k]||{};
       items[k]={...old,t:esc(r.title),s:esc(r.subtitle||''),a:esc(r.author||''),p:+r.price||0,o:r.old_price?+r.old_price:null,
         cover:safeUrl(r.cover_url)||(old.img?'':''),pre:r.status==='preorder',soldout:r.status==='soldout',kind:r.kind,
-        hook:esc(r.hook||''),desc:paras(esc(r.description)),learn:lines(esc(r.learn)),who:esc(r.who||''),intro:esc(r.intro||''),toc:esc(r.toc||''),pdf:safeUrl(r.pdf_url)||'',read:r.read_dir?{dir:String(r.read_dir).replace(/[^a-z0-9\/_-]/gi,''),pages:+r.read_pages||0,free:+r.read_free||0,price:+r.read_price||0}:null};
+        hook:esc(r.hook||''),desc:paras(esc(r.description)),learn:lines(esc(r.learn)),who:esc(r.who||''),intro:esc(r.intro||''),toc:esc(r.toc||''),pdf:safeUrl(r.pdf_url)||'',read:r.read_dir?{dir:String(r.read_dir).replace(/[^a-z0-9\/_-]/gi,''),pages:+r.read_pages||0,free:+r.read_free||0,price:+r.read_price||0,skip:(r.read_skip||[]).map(Number)}:null};
       if(!items[k].cover&&!old.img)items[k].cover='img/logo.png';
       (r.kind==='translated'?TRANS:r.status==='preorder'?PRE:SHOP).push(k)}
     drawBooks();
