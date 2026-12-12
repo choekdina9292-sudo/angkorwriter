@@ -92,6 +92,11 @@ textarea{resize:vertical;line-height:1.7}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--deep);cursor:pointer;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
+.cform{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cform select{flex:1 1 200px;width:auto}.cform input{flex:2 1 220px;width:auto}
+.crow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.crow code{font:700 17px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--gold2);background:var(--deep);padding:8px 10px;border-radius:8px}
+.crow.off code{color:var(--mute);text-decoration:line-through}.btn.sm2{min-height:36px;padding:0 12px;font-size:13px}
+@media(max-width:700px){.crow{grid-template-columns:auto minmax(0,1fr) auto}.crow .sm2{grid-column:2}.crow .sw{grid-column:3;grid-row:1}.crow .ibtn{grid-column:3;grid-row:2}}
 .row{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto auto;gap:14px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .thumb{width:52px;height:74px;border-radius:4px 8px 8px 4px;object-fit:cover;background:var(--deep)}
@@ -126,6 +131,7 @@ textarea{resize:vertical;line-height:1.7}
   <nav class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="books">សៀវភៅ<span id="nB">0</span></button>
     <button role="tab" aria-selected="false" data-tab="eps">សៀវភៅសំឡេង<span id="nE">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="codes">កូដអាន<span id="nC">0</span></button>
   </nav>
   <main class="panel">
     <section class="box" id="pBooks">
@@ -135,6 +141,11 @@ textarea{resize:vertical;line-height:1.7}
     <section class="box hide" id="pEps">
       <div class="bar"><div class="chips" id="catChips"></div><span class="sp"></span><button class="btn" id="addEp" type="button">+ បន្ថែមវគ្គសំឡេង</button></div>
       <div id="epList"></div>
+    </section>
+    <section class="box hide" id="pCodes">
+      <p class="note" style="margin:0 0 12px">ពេលអ្នកអានបង់ប្រាក់ហើយផ្ញើបង្កាន់ដៃមក៖ ជ្រើសសៀវភៅ សរសេរឈ្មោះ/លេខទូរស័ព្ទអ្នកទិញ ចុច «បង្កើតកូដ» រួចចុច «ចម្លងសារ» ហើយផ្ញើទៅគាត់តាម Telegram។ កូដមួយ = អ្នកអានម្នាក់។ បិទកូដ ដើម្បីដកសិទ្ធិអាន។</p>
+      <form class="cform" id="cForm"><select id="cBook" aria-label="សៀវភៅ"></select><input id="cNote" type="text" placeholder="ឈ្មោះ ឬលេខទូរស័ព្ទអ្នកទិញ" aria-label="ចំណាំ"><button class="btn" type="submit">+ បង្កើតកូដ</button></form>
+      <div id="codeList"></div>
     </section>
   </main>
 </div>
@@ -289,8 +300,28 @@ async function route(){
 async function loadAll(){
   const [b,e]=await Promise.all([sb.from('books').select('*').order('sort').order('created_at'),sb.from('episodes').select('*').order('sort').order('created_at',{ascending:false})]);
   if(b.error||e.error)return toast(ERR(b.error||e.error));
-  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();
+  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();loadCodes();
 }
+/* reading codes for paid e-reading */
+let CODES=[];
+const READ_SITE='https://angkorwriter.vercel.app/#translated';
+async function loadCodes(){const {data,error}=await sb.from('reader_codes').select('*').order('created_at',{ascending:false});if(error)return;CODES=data;drawCodes()}
+function drawCodes(){
+  const rb=BOOKS.filter(b=>b.read_dir);$('#nC').textContent=CODES.filter(c=>c.active).length;
+  const sel=$('#cBook'),keep=sel.value;sel.innerHTML=rb.map(b=>`<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('')||'<option value="">មិនទាន់មានសៀវភៅអានអនឡាញ</option>';if(keep)sel.value=keep;
+  const tt=s=>{const b=BOOKS.find(x=>x.slug===s);return b?b.title:s};
+  $('#codeList').innerHTML=CODES.length?CODES.map(c=>`<div class="crow${c.active?'':' off'}"><code>${esc(c.code)}</code><div><div class="t1">${esc(tt(c.book_slug))}</div><div class="t2">${esc(c.note||'')} · ${new Date(c.created_at).toLocaleDateString('km-KH')} · បានប្រើ ${c.uses} ដង</div></div><button class="btn ghost sm2" type="button" data-copy="${esc(c.code)}">ចម្លងសារ</button><label class="sw"><input type="checkbox" data-cact="${esc(c.code)}" ${c.active?'checked':''}><i></i>${c.active?'ប្រើបាន':'បិទ'}</label><button class="ibtn" type="button" data-cdel="${esc(c.code)}" aria-label="លុប">${delIc}</button></div>`).join(''):'<p class="note">មិនទាន់មានកូដ</p>';
+}
+const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(8));return [...r].map(x=>A[x%A.length]).join('')};
+$('#cForm').addEventListener('submit',async e=>{e.preventDefault();const book=$('#cBook').value;if(!book)return toast('មិនទាន់មានសៀវភៅអានអនឡាញ');
+  const {error}=await sb.from('reader_codes').insert({code:newCode(),book_slug:book,note:$('#cNote').value.trim()||null});if(error)return toast(ERR(error));$('#cNote').value='';toast('បានបង្កើតកូដ');loadCodes()});
+document.addEventListener('click',async e=>{
+  const cp=e.target.closest('[data-copy]');if(cp){const c=CODES.find(x=>x.code===cp.dataset.copy);const b=BOOKS.find(x=>x.slug===c.book_slug);
+    const t=`សូមអរគុណ! 🙏\nលេខកូដអានសៀវភៅ «${b?b.title:''}» របស់អ្នក៖ ${c.code}\n\nរបៀបបើកអាន៖ ចូល ${READ_SITE} → ចុច «អានឥឡូវ» → អានដល់ពាក់កណ្តាលសៀវភៅ → បញ្ចូលលេខកូដនេះ → ចុច «បើកអាន»។`;
+    try{await navigator.clipboard.writeText(t);toast('បានចម្លងសារ — បិទភ្ជាប់ក្នុង Telegram')}catch(_){prompt('ចម្លងសារនេះ',t)}return}
+  const dl=e.target.closest('[data-cdel]');if(dl){if(!confirm('លុបកូដ '+dl.dataset.cdel+'? អ្នកអាននេះនឹងមិនអាចអានបានទៀតទេ។'))return;const {error}=await sb.from('reader_codes').delete().eq('code',dl.dataset.cdel);if(error)return toast(ERR(error));loadCodes()}
+});
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-cact]');if(!c)return;const {error}=await sb.from('reader_codes').update({active:c.checked}).eq('code',c.dataset.cact);if(error){toast(ERR(error));c.checked=!c.checked;return}loadCodes()});
 const pubSwitch=(kind,id,on)=>`<label class="sw"><input type="checkbox" data-pub="${kind}" data-id="${esc(id)}" ${on?'checked':''}><i></i>${on?'បង្ហាញ':'លាក់'}</label>`;
 const editIc='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const delIc='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
@@ -415,7 +446,7 @@ $('#addBook').onclick=()=>editBook(null);$('#addEp').onclick=()=>editEp(null);
 /* list actions */
 let player=null;
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');return}
+  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');if(t.dataset.tab==='codes')loadCodes();return}
   const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;drawEps();return}
   const ed=e.target.closest('[data-edit]');if(ed){const id=ed.dataset.id;ed.dataset.edit==='book'?editBook(BOOKS.find(x=>x.id===id)):editEp(EPS.find(x=>x.id===id));return}
   const pl=e.target.closest('[data-play]');if(pl){if(!player)player=new Audio();if(player.src===pl.dataset.play&&!player.paused){player.pause();return}player.src=pl.dataset.play;player.play().catch(()=>toast('មិនអាចចាក់បាន'));return}
