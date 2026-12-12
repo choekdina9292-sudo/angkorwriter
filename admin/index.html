@@ -305,7 +305,7 @@ async function loadAll(){
 /* reading codes for paid e-reading */
 let CODES=[];
 const READ_SITE='https://angkorwriter.vercel.app/#translated';
-async function loadCodes(){const {data,error}=await sb.from('reader_codes').select('*').order('created_at',{ascending:false});if(error)return;CODES=data;drawCodes()}
+async function loadCodes(){const {data,error}=await sb.from('reader_codes').select('*').order('created_at',{ascending:false});CODES=error?[]:data;drawCodes();if(error)$('#codeList').innerHTML=`<p class="msg err">${esc(ERR(error))}</p>`}
 function drawCodes(){
   const rb=BOOKS.filter(b=>b.read_dir);$('#nC').textContent=CODES.filter(c=>c.active).length;
   const sel=$('#cBook'),keep=sel.value;sel.innerHTML=rb.map(b=>`<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('')||'<option value="">មិនទាន់មានសៀវភៅអានអនឡាញ</option>';if(keep)sel.value=keep;
