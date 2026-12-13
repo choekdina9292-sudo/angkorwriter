@@ -92,6 +92,13 @@ textarea{resize:vertical;line-height:1.7}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--deep);cursor:pointer;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
+.aform{display:grid;gap:4px;padding-bottom:16px;margin-bottom:8px;border-bottom:1px solid var(--line)}.aform h3{margin:0 0 6px;font-size:17px;color:var(--gold2)}
+.agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}@media(max-width:700px){.agrid{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--gold)}
+.aact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.aact .msg{margin:0}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}.arow.off{opacity:.55}
+.ak{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#14110a;background:#e3be63}.ak-new{background:#5fc59a}.ak-promo{background:#ea7f55}
+@media(max-width:700px){.arow{grid-template-columns:auto minmax(0,1fr) auto}.arow .sm2{grid-column:2;justify-self:start}.arow .sw{grid-column:3;grid-row:1}.arow .ibtn{grid-column:3;grid-row:2}}
 .cform{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cform select{flex:1 1 200px;width:auto}.cform input{flex:2 1 220px;width:auto}
 .crow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
 .crow code{font:700 17px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--gold2);background:var(--deep);padding:8px 10px;border-radius:8px}
@@ -132,6 +139,7 @@ textarea{resize:vertical;line-height:1.7}
     <button role="tab" aria-selected="true" data-tab="books">សៀវភៅ<span id="nB">0</span></button>
     <button role="tab" aria-selected="false" data-tab="eps">សៀវភៅសំឡេង<span id="nE">0</span></button>
     <button role="tab" aria-selected="false" data-tab="codes">កូដអាន<span id="nC">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="ann">ដំណឹង<span id="nA">0</span></button>
   </nav>
   <main class="panel">
     <section class="box" id="pBooks">
@@ -146,6 +154,23 @@ textarea{resize:vertical;line-height:1.7}
       <p class="note" style="margin:0 0 12px">ពេលអ្នកអានបង់ប្រាក់ហើយផ្ញើបង្កាន់ដៃមក៖ ជ្រើសសៀវភៅ សរសេរឈ្មោះ/លេខទូរស័ព្ទអ្នកទិញ ចុច «បង្កើតកូដ» រួចចុច «ចម្លងសារ» ហើយផ្ញើទៅគាត់តាម Telegram។ កូដមួយ = អ្នកអានម្នាក់។ បិទកូដ ដើម្បីដកសិទ្ធិអាន។</p>
       <form class="cform" id="cForm"><select id="cBook" aria-label="សៀវភៅ"></select><input id="cNote" type="text" placeholder="ឈ្មោះ ឬលេខទូរស័ព្ទអ្នកទិញ" aria-label="ចំណាំ"><button class="btn" type="submit">+ បង្កើតកូដ</button></form>
       <div id="codeList"></div>
+    </section>
+    <section class="box hide" id="pAnn">
+      <form class="aform" id="aForm" novalidate>
+        <h3 id="aHead">ដំណឹងថ្មី</h3>
+        <div class="fld"><label for="aTitle">ចំណងជើង *</label><input id="aTitle" type="text" maxlength="140" placeholder="ឧ. សៀវភៅថ្មីចេញហើយ!" required></div>
+        <div class="fld"><label for="aBody">ខ្លឹមសារ</label><textarea id="aBody" rows="3" maxlength="700" placeholder="ព័ត៌មានលម្អិតខ្លីៗ"></textarea></div>
+        <div class="agrid">
+          <div class="fld"><label for="aKind">ប្រភេទ</label><select id="aKind"><option value="new">ថ្មី</option><option value="promo">ប្រូម៉ូសិន</option><option value="info">ដំណឹង</option></select></div>
+          <div class="fld"><label for="aLink">តំណ (ជាជម្រើស)</label><input id="aLink" type="text" list="aLinks" placeholder="#audio ឬ https://..."><datalist id="aLinks"><option value="#books">សៀវភៅ</option><option value="#preorder">កក់មុន</option><option value="#translated">សៀវភៅបកប្រែ</option><option value="#audio">សៀវភៅសំឡេង</option><option value="#support">ឧបត្ថម្ភ</option><option value="https://t.me/choekdina">Telegram</option></datalist></div>
+          <div class="fld"><label for="aLabel">អក្សរលើតំណ</label><input id="aLabel" type="text" maxlength="40" placeholder="មើលបន្ថែម"></div>
+          <div class="fld"><label for="aExp">បិទដោយស្វ័យប្រវត្តិ នៅថ្ងៃ</label><input id="aExp" type="date"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="aPin"> បង្ហាញជាបន្ទាត់ខាងលើគេហទំព័រ (មួយដំណឹងចុងក្រោយ)</label>
+        <label class="chk"><input type="checkbox" id="aPub" checked> ផ្សាយឥឡូវ</label>
+        <div class="aact"><button class="btn" type="submit" id="aSave">ផ្សាយដំណឹង</button><button class="btn ghost" type="button" id="aCancel" hidden>បោះបង់ការកែ</button><p class="msg" id="aMsg" role="status"></p></div>
+      </form>
+      <div id="annRows"></div>
     </section>
   </main>
 </div>
@@ -300,8 +325,33 @@ async function route(){
 async function loadAll(){
   const [b,e]=await Promise.all([sb.from('books').select('*').order('sort').order('created_at'),sb.from('episodes').select('*').order('sort').order('created_at',{ascending:false})]);
   if(b.error||e.error)return toast(ERR(b.error||e.error));
-  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();loadCodes();
+  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();loadCodes();loadAnn();
 }
+/* announcements (🔔 on the website) */
+let ANNS=[],annEdit=null;
+const AK={new:'ថ្មី',promo:'ប្រូម៉ូសិន',info:'ដំណឹង'};
+async function loadAnn(){const {data,error}=await sb.from('announcements').select('*').order('created_at',{ascending:false});ANNS=error?[]:data;drawAnnRows();if(error)$('#annRows').innerHTML=`<p class="msg err">${esc(ERR(error))}</p>`}
+function drawAnnRows(){
+  const now=Date.now(),live=a=>a.published&&(!a.expires_at||+new Date(a.expires_at)>now);$('#nA').textContent=ANNS.filter(live).length;
+  $('#annRows').innerHTML=ANNS.length?ANNS.map(a=>`<div class="arow${live(a)?'':' off'}"><span class="ak ak-${esc(a.kind)}">${AK[a.kind]||''}</span><div><div class="t1">${a.pinned?'📌 ':''}${esc(a.title)}</div><div class="t2">${esc(a.body||'')}</div><div class="t2">${new Date(a.created_at).toLocaleDateString('km-KH')}${a.expires_at?' · បិទថ្ងៃ '+new Date(a.expires_at).toLocaleDateString('km-KH'):''}${a.link?' · '+esc(a.link):''}</div></div><label class="sw"><input type="checkbox" data-apub="${a.id}" ${a.published?'checked':''}><i></i>${a.published?'ផ្សាយ':'លាក់'}</label><button class="btn ghost sm2" type="button" data-aedit="${a.id}">កែ</button><button class="ibtn" type="button" data-adel="${a.id}" aria-label="លុប">${delIc}</button></div>`).join(''):'<p class="note">មិនទាន់មានដំណឹង</p>';
+}
+function annForm(a){annEdit=a?a.id:null;$('#aHead').textContent=a?'កែដំណឹង':'ដំណឹងថ្មី';$('#aSave').textContent=a?'រក្សាទុក':'ផ្សាយដំណឹង';$('#aCancel').hidden=!a;
+  $('#aTitle').value=a?a.title:'';$('#aBody').value=a?a.body||'':'';$('#aKind').value=a?a.kind:'new';$('#aLink').value=a?a.link||'':'';$('#aLabel').value=a?a.link_label||'':'';
+  $('#aExp').value=a&&a.expires_at?a.expires_at.slice(0,10):'';$('#aPin').checked=a?a.pinned:false;$('#aPub').checked=a?a.published:true;msg($('#aMsg'),'')}
+$('#aCancel').onclick=()=>annForm(null);
+$('#aForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('#aTitle').value.trim();if(!title)return msg($('#aMsg'),'សូមសរសេរចំណងជើង');
+  const link=$('#aLink').value.trim();if(link&&!/^(https?:\/\/|#[a-z]|\/)/i.test(link))return msg($('#aMsg'),'តំណត្រូវចាប់ផ្តើមដោយ # ឬ https://');
+  const row={title,body:$('#aBody').value.trim()||null,kind:$('#aKind').value,link:link||null,link_label:$('#aLabel').value.trim()||null,pinned:$('#aPin').checked,published:$('#aPub').checked,expires_at:$('#aExp').value?new Date($('#aExp').value+'T23:59:59+07:00').toISOString():null};
+  $('#aSave').disabled=true;
+  try{if(row.pinned){const q=sb.from('announcements').update({pinned:false}).eq('pinned',true);const {error:pe}=annEdit?await q.neq('id',annEdit):await q;if(pe)throw pe}
+    const {error}=annEdit?await sb.from('announcements').update(row).eq('id',annEdit):await sb.from('announcements').insert(row);if(error)throw error;
+    toast(annEdit?'បានរក្សាទុក':'បានផ្សាយដំណឹង');annForm(null);loadAnn()}
+  catch(err){msg($('#aMsg'),ERR(err))}finally{$('#aSave').disabled=false}});
+document.addEventListener('click',async e=>{
+  const ed=e.target.closest('[data-aedit]');if(ed){annForm(ANNS.find(a=>a.id===ed.dataset.aedit));$('#aForm').scrollIntoView({behavior:'smooth'});return}
+  const dl=e.target.closest('[data-adel]');if(dl){if(!confirm('លុបដំណឹងនេះ?'))return;const {error}=await sb.from('announcements').delete().eq('id',dl.dataset.adel);if(error)return toast(ERR(error));if(annEdit===dl.dataset.adel)annForm(null);loadAnn()}
+});
+document.addEventListener('change',async e=>{const c=e.target.closest('[data-apub]');if(!c)return;const {error}=await sb.from('announcements').update({published:c.checked}).eq('id',c.dataset.apub);if(error){toast(ERR(error));c.checked=!c.checked;return}loadAnn()});
 /* reading codes for paid e-reading */
 let CODES=[];
 const READ_SITE='https://angkorwriter.vercel.app/#translated';
@@ -446,7 +496,7 @@ $('#addBook').onclick=()=>editBook(null);$('#addEp').onclick=()=>editEp(null);
 /* list actions */
 let player=null;
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');if(t.dataset.tab==='codes')loadCodes();return}
+  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');$('#pAnn').classList.toggle('hide',t.dataset.tab!=='ann');if(t.dataset.tab==='codes')loadCodes();if(t.dataset.tab==='ann')loadAnn();return}
   const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;drawEps();return}
   const ed=e.target.closest('[data-edit]');if(ed){const id=ed.dataset.id;ed.dataset.edit==='book'?editBook(BOOKS.find(x=>x.id===id)):editEp(EPS.find(x=>x.id===id));return}
   const pl=e.target.closest('[data-play]');if(pl){if(!player)player=new Audio();if(player.src===pl.dataset.play&&!player.paused){player.pause();return}player.src=pl.dataset.play;player.play().catch(()=>toast('មិនអាចចាក់បាន'));return}
