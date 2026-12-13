@@ -1209,6 +1209,9 @@ Promise.all([sbGet('books?select=*&published=eq.true&order=sort.asc,created_at.a
 Object.assign(I18N,{"ទាំងអស់":["All","全部"],"ការជូនដំណឹង":["Notifications","通知"],"ថ្មី":["New","新"],"ប្រូម៉ូសិន":["Promotion","优惠"],"ដំណឹង":["News","消息"],"មើលបន្ថែម ›":["Learn more ›","了解更多 ›"],"អានឥឡូវ ›":["Read now ›","立即阅读 ›"],"មិនទាន់មានដំណឹងថ្មីទេ":["No news yet","暂无消息"]});
 const ANN={list:[],seen:0,x:[]};
 try{ANN.seen=+localStorage.getItem('smer-ann-seen')||0;ANN.x=JSON.parse(localStorage.getItem('smer-ann-x')||'[]')}catch(_){}
+ANN.read=new Set();try{for(const k of JSON.parse(localStorage.getItem('smer-ann-read')||'[]'))ANN.read.add(k)}catch(_){}
+const annIsNew=x=>!ANN.read.has(x.key)&&+new Date(x.at)>ANN.seen;
+const annMark=keys=>{let ch=false;for(const k of keys)if(!ANN.read.has(k)){ANN.read.add(k);ch=true}if(ch)try{localStorage.setItem('smer-ann-read',JSON.stringify([...ANN.read].slice(-400)))}catch(_){}};
 const AKIND={new:['ថ្មី','#5fc59a'],promo:['ប្រូម៉ូសិន','#ea7f55'],info:['ដំណឹង','#e3be63']};
 const annHref=a=>{const u=String(a.link||'').trim();return /^(https?:\/\/|#[a-z]|\/)/i.test(u)?u:''};
 const annLink=(a,cls)=>{const u=annHref(a);if(!u)return '';return `<a class="${cls}" href="${esc(u)}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${esc(a.link_label||'មើលបន្ថែម')} ›</a>`};
@@ -1218,38 +1221,39 @@ const NCAT={news:['ដំណឹង','#e3be63'],books:['សៀវភៅ','#e3be63
 let annF='all';
 function annFeed(){
   const f=[];
-  for(const a of ANN.list){const k=AKIND[a.kind]||AKIND.info;f.push({cat:'news',lab:k[0],col:k[1],t:esc(a.title),p:a.body?esc(a.body):'',at:a.created_at,more:annLink(a,'annl')})}
+  for(const a of ANN.list){const k=AKIND[a.kind]||AKIND.info;f.push({key:'a:'+a.id,cat:'news',lab:k[0],col:k[1],t:esc(a.title),p:a.body?esc(a.body):'',at:a.created_at,more:annLink(a,'annl')})}
   if(ANN.ready){
     for(const k of [...SHOP,...PRE,...TRANS]){const b=items[k];if(!b||!b.at)continue;const c=TRANS.includes(k)?'trans':PRE.includes(k)?'pre':'books';
-      f.push({cat:c,t:b.t,p:b.hook||'',at:b.at,img:b.cover||`img/${b.img}.jpg`,act:`data-info="${k}"`})}
-    eps.forEach((e,i)=>{if(e.at)f.push({cat:'audio',t:e.t,p:e.d||'',at:e.at,img:e.img||'img/logo-sm.png',act:`data-annep="${i}"`})});
+      f.push({key:'b:'+k,cat:c,t:b.t,p:b.hook||'',at:b.at,img:b.cover||`img/${b.img}.jpg`,act:`data-info="${k}"`})}
+    eps.forEach((e,i)=>{if(e.at)f.push({key:'e:'+e.id,cat:'audio',t:e.t,p:e.d||'',at:e.at,img:e.img||'img/logo-sm.png',act:`data-annep="${i}"`})});
   }
   return f.sort((a,b)=>+new Date(b.at)-+new Date(a.at)).slice(0,40);
 }
 function annDraw(){
-  const F=annFeed(),unread=F.filter(a=>+new Date(a.at)>ANN.seen).length,dot=$('#bellDot');
+  const F=annFeed(),unread=F.filter(annIsNew).length,dot=$('#bellDot');
   dot.hidden=!unread;dot.textContent=unread>9?'9+':unread;$('#bellBtn').setAttribute('aria-label',unread?`ការជូនដំណឹង (${unread})`:'ការជូនដំណឹង');
   document.querySelectorAll('#annF [data-af]').forEach(b=>{const n=b.dataset.af==='all'?F.length:F.filter(x=>x.cat===b.dataset.af).length;b.setAttribute('aria-pressed',b.dataset.af===annF);b.hidden=b.dataset.af!=='all'&&!n});
   const L=F.filter(x=>annF==='all'||x.cat===annF);
-  $('#annList').innerHTML=L.length?L.map(x=>{const c=NCAT[x.cat],lab=x.lab||c[0],col=x.col||c[1],nw=+new Date(x.at)>ANN.seen;
+  $('#annList').innerHTML=L.length?L.map(x=>{const c=NCAT[x.cat],lab=x.lab||c[0],col=x.col||c[1],nw=ANN.fresh?ANN.fresh.has(x.key):annIsNew(x);
     const inner=`<div class="annm"><span class="annk">${lab}</span><time>${annDate(x.at)}</time></div><h4>${x.t}</h4>${x.p?`<p>${x.p}</p>`:''}`;
     return x.act?`<button type="button" class="anni annb${nw?' unread':''}" style="--kc:${col}" ${x.act}><img class="annimg" src="${x.img}" alt="" loading="lazy"><span class="annt">${inner}</span></button>`
       :`<article class="anni${nw?' unread':''}" style="--kc:${col}">${inner}${x.more||''}</article>`}).join('')
     :'<p class="annempty">មិនទាន់មានដំណឹងថ្មីទេ</p>';
-  const pin=ANN.list.find(a=>a.pinned&&!ANN.x.includes(a.id)),bar=$('#annBar');
+  const pin=ANN.list.find(a=>a.pinned&&!ANN.x.includes(a.id)&&!ANN.read.has('a:'+a.id)),bar=$('#annBar');
   if(pin){const k=AKIND[pin.kind]||AKIND.info;bar.style.setProperty('--kc',k[1]);bar.dataset.id=pin.id;
     $('#annBarIn').innerHTML=`<span class="annk">${k[0]}</span><b>${esc(pin.title)}</b>${annLink(pin,'annbl')}`;bar.hidden=false}else bar.hidden=true;
 }
 function annOpen(){const p=$('#annP');p.hidden=false;requestAnimationFrame(()=>p.classList.add('on'));$('#bellBtn').setAttribute('aria-expanded','true');
-  const top=annFeed().reduce((m,a)=>Math.max(m,+new Date(a.at)),0);
-  setTimeout(()=>{if(top>ANN.seen){ANN.seen=top;try{localStorage.setItem('smer-ann-seen',top)}catch(_){}$('#bellDot').hidden=true}},1200)}
-function annClose(){const p=$('#annP');if(p.hidden)return;p.classList.remove('on');$('#bellBtn').setAttribute('aria-expanded','false');setTimeout(()=>{if(!p.classList.contains('on')){p.hidden=true;annDraw()}},220)}
-$('#bellBtn').onclick=e=>{e.stopPropagation();$('#annP').hidden?annOpen():annClose()};
+  const F=annFeed();ANN.fresh=new Set(F.filter(annIsNew).map(x=>x.key));annMark(F.map(x=>x.key));
+  const dot=$('#bellDot');dot.hidden=true;$('#bellBtn').setAttribute('aria-label','ការជូនដំណឹង')}
+function annClose(){const p=$('#annP');if(p.hidden)return;p.classList.remove('on');$('#bellBtn').setAttribute('aria-expanded','false');setTimeout(()=>{if(!p.classList.contains('on')){p.hidden=true;ANN.fresh=null;annDraw()}},220)}
+$('#bellBtn').onclick=e=>{e.stopPropagation();if($('#annP').hidden){annOpen();annDraw()}else annClose()};
 $('#annX').onclick=annClose;
 document.addEventListener('click',e=>{if(!$('#annP').hidden&&!e.target.closest('#annP,#bellBtn'))annClose();if(e.target.closest('#annP a[href^="#"],#annP [data-info]'))annClose();
   const f=e.target.closest('#annF [data-af]');if(f){annF=f.dataset.af;annDraw();return}
   const ep=e.target.closest('#annP [data-annep]');if(ep){const i=+ep.dataset.annep;annClose();if(i!==cur){queue=allIdx();load(i,true)}openNP()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')annClose()});
+$('#annBar').addEventListener('click',e=>{if(e.target.closest('a')){annMark(['a:'+$('#annBar').dataset.id]);setTimeout(annDraw,50)}});
 $('#annBarX').onclick=()=>{const id=$('#annBar').dataset.id;ANN.x.push(id);try{localStorage.setItem('smer-ann-x',JSON.stringify(ANN.x.slice(-30)))}catch(_){}$('#annBar').hidden=true};
 fetch(`${SB}/rest/v1/announcements?select=id,title,body,kind,link,link_label,pinned,created_at&order=created_at.desc&limit=20`,{headers:{apikey:SK}})
   .then(r=>r.ok?r.json():[]).then(d=>{ANN.list=Array.isArray(d)?d:[];annDraw()}).catch(()=>{});
