@@ -1204,7 +1204,8 @@ try{ANN.seen=+localStorage.getItem('smer-ann-seen')||0;ANN.x=JSON.parse(localSto
 const AKIND={new:['ថ្មី','#5fc59a'],promo:['ប្រូម៉ូសិន','#ea7f55'],info:['ដំណឹង','#e3be63']};
 const annHref=a=>{const u=String(a.link||'').trim();return /^(https?:\/\/|#[a-z]|\/)/i.test(u)?u:''};
 const annLink=(a,cls)=>{const u=annHref(a);if(!u)return '';return `<a class="${cls}" href="${esc(u)}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${esc(a.link_label||'មើលបន្ថែម')} ›</a>`};
-const annDate=s=>{try{return new Date(s).toLocaleDateString(LANG==='en'?'en-GB':LANG==='zh'?'zh-CN':'km-KH',{day:'numeric',month:'short',year:'numeric'})}catch(_){return ''}};
+const KMM=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'],kmn=n=>String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
+const annDate=s=>{try{const d=new Date(s);if(LANG==='km')return `${kmn(d.getDate())} ${KMM[d.getMonth()]} ${kmn(d.getFullYear())}`;return d.toLocaleDateString(LANG==='zh'?'zh-CN':'en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(_){return ''}};
 function annDraw(){
   const L=ANN.list,unread=L.filter(a=>+new Date(a.created_at)>ANN.seen).length,dot=$('#bellDot');
   dot.hidden=!unread;dot.textContent=unread>9?'9+':unread;$('#bellBtn').setAttribute('aria-label',unread?`ការជូនដំណឹង (${unread})`:'ការជូនដំណឹង');
