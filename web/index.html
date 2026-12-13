@@ -133,7 +133,7 @@ a.add{text-decoration:none;display:inline-flex;align-items:center;justify-conten
   <button class="cartbtn" id="openCart" aria-label="កន្ត្រកទំនិញ"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span id="count">0</span></button>
 </div></nav>
 <div class="annbar" id="annBar" hidden><div class="wrap"><div class="annbin" id="annBarIn"></div><button class="annbx" id="annBarX" type="button" aria-label="បិទ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div>
-<div class="annp" id="annP" role="dialog" aria-labelledby="annH" hidden><div class="annh"><b id="annH">ការជូនដំណឹង</b><button class="annbx" id="annX" type="button" aria-label="បិទ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="annl0" id="annList"></div></div>
+<div class="annp" id="annP" role="dialog" aria-labelledby="annH" hidden><div class="annh"><b id="annH">ការជូនដំណឹង</b><button class="annbx" id="annX" type="button" aria-label="បិទ"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="annf" id="annF" role="group" aria-label="ប្រភេទ"><button type="button" data-af="all" aria-pressed="true">ទាំងអស់</button><button type="button" data-af="books" aria-pressed="false">សៀវភៅ</button><button type="button" data-af="pre" aria-pressed="false">កក់មុន</button><button type="button" data-af="trans" aria-pressed="false">សៀវភៅបកប្រែ</button><button type="button" data-af="audio" aria-pressed="false">សៀវភៅសំឡេង</button><button type="button" data-af="news" aria-pressed="false">ដំណឹង</button></div><div class="annl0" id="annList"></div></div>
 <style>
 .bell{position:relative;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--gold2);cursor:pointer;display:grid;place-items:center;flex:none}
 .bell:hover{border-color:var(--gold)}
@@ -153,6 +153,14 @@ a.add{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .annh{display:flex;justify-content:space-between;align-items:center;padding:12px 10px 10px 18px;border-bottom:1px solid var(--line)}
 .annh b{font-size:16px;color:var(--gold2)}
 .annl0{overflow-y:auto;padding:8px}
+.annf{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 8px;border-bottom:1px solid var(--line);scrollbar-width:none}.annf::-webkit-scrollbar{display:none}
+.annf button{flex:none;min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 13px "Kantumruy Pro";cursor:pointer}
+.annf button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1d05}.annf button[hidden]{display:none}
+.annb{width:100%;display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:start;border:0;border-left:3px solid transparent;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.annb:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.annb.unread{background:color-mix(in srgb,var(--kc) 9%,transparent);border-left-color:var(--kc)}
+.annimg{width:52px;height:68px;object-fit:cover;border-radius:8px;background:var(--deep);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.annt{min-width:0}.annt p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .anni{padding:12px 12px 14px;border-radius:14px;border-left:3px solid transparent}
 .anni+.anni{margin-top:4px}
 .anni.unread{background:color-mix(in srgb,var(--kc) 9%,transparent);border-left-color:var(--kc)}
@@ -1186,19 +1194,19 @@ Promise.all([sbGet('books?select=*&published=eq.true&order=sort.asc,created_at.a
     for(const r of bk){const k=String(r.slug);const old=items[k]||{};
       items[k]={...old,t:esc(r.title),s:esc(r.subtitle||''),a:esc(r.author||''),p:+r.price||0,o:r.old_price?+r.old_price:null,
         cover:safeUrl(r.cover_url)||(old.img?'':''),pre:r.status==='preorder',soldout:r.status==='soldout',kind:r.kind,
-        hook:esc(r.hook||''),desc:paras(esc(r.description)),learn:lines(esc(r.learn)),who:esc(r.who||''),intro:esc(r.intro||''),toc:esc(r.toc||''),pdf:safeUrl(r.pdf_url)||'',read:r.read_dir?{dir:String(r.read_dir).replace(/[^a-z0-9\/_-]/gi,''),pages:+r.read_pages||0,free:+r.read_free||0,price:+r.read_price||0,skip:(r.read_skip||[]).map(Number)}:null};
+        hook:esc(r.hook||''),desc:paras(esc(r.description)),learn:lines(esc(r.learn)),who:esc(r.who||''),intro:esc(r.intro||''),toc:esc(r.toc||''),at:r.created_at,pdf:safeUrl(r.pdf_url)||'',read:r.read_dir?{dir:String(r.read_dir).replace(/[^a-z0-9\/_-]/gi,''),pages:+r.read_pages||0,free:+r.read_free||0,price:+r.read_price||0,skip:(r.read_skip||[]).map(Number)}:null};
       if(!items[k].cover&&!old.img)items[k].cover='img/logo.png';
       (r.kind==='translated'?TRANS:r.status==='preorder'?PRE:SHOP).push(k)}
     drawBooks();
   }
   if(Array.isArray(ep)&&ep.length){
-    const prevId=cur>=0&&eps[cur]?eps[cur].id:null;eps.length=0;for(const r of ep)eps.push({id:String(r.id),c:r.category,t:esc(r.title),d:esc(r.description||''),s:r.duration_sec||0,src:safeUrl(r.audio_url)||undefined,img:safeUrl(r.cover_url)||''});
+    const prevId=cur>=0&&eps[cur]?eps[cur].id:null;eps.length=0;for(const r of ep)eps.push({id:String(r.id),c:r.category,t:esc(r.title),d:esc(r.description||''),s:r.duration_sec||0,src:safeUrl(r.audio_url)||undefined,img:safeUrl(r.cover_url)||'',at:r.created_at});
     $('#epsNote').hidden=true;apReload(prevId);
   }
   render();
-}).catch(()=>{}).then(()=>apReady());
+}).catch(()=>{}).then(()=>{apReady();ANN.ready=true;annDraw()});
 /* ===== Announcements (🔔) — written in the Admin ===== */
-Object.assign(I18N,{"ការជូនដំណឹង":["Notifications","通知"],"ថ្មី":["New","新"],"ប្រូម៉ូសិន":["Promotion","优惠"],"ដំណឹង":["News","消息"],"មើលបន្ថែម ›":["Learn more ›","了解更多 ›"],"អានឥឡូវ ›":["Read now ›","立即阅读 ›"],"មិនទាន់មានដំណឹងថ្មីទេ":["No news yet","暂无消息"]});
+Object.assign(I18N,{"ទាំងអស់":["All","全部"],"ការជូនដំណឹង":["Notifications","通知"],"ថ្មី":["New","新"],"ប្រូម៉ូសិន":["Promotion","优惠"],"ដំណឹង":["News","消息"],"មើលបន្ថែម ›":["Learn more ›","了解更多 ›"],"អានឥឡូវ ›":["Read now ›","立即阅读 ›"],"មិនទាន់មានដំណឹងថ្មីទេ":["No news yet","暂无消息"]});
 const ANN={list:[],seen:0,x:[]};
 try{ANN.seen=+localStorage.getItem('smer-ann-seen')||0;ANN.x=JSON.parse(localStorage.getItem('smer-ann-x')||'[]')}catch(_){}
 const AKIND={new:['ថ្មី','#5fc59a'],promo:['ប្រូម៉ូសិន','#ea7f55'],info:['ដំណឹង','#e3be63']};
@@ -1206,23 +1214,41 @@ const annHref=a=>{const u=String(a.link||'').trim();return /^(https?:\/\/|#[a-z]
 const annLink=(a,cls)=>{const u=annHref(a);if(!u)return '';return `<a class="${cls}" href="${esc(u)}"${u[0]==='#'?'':' target="_blank" rel="noopener"'}>${esc(a.link_label||'មើលបន្ថែម')} ›</a>`};
 const KMM=['មករា','កុម្ភៈ','មីនា','មេសា','ឧសភា','មិថុនា','កក្កដា','សីហា','កញ្ញា','តុលា','វិច្ឆិកា','ធ្នូ'],kmn=n=>String(n).replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
 const annDate=s=>{try{const d=new Date(s);if(LANG==='km')return `${kmn(d.getDate())} ${KMM[d.getMonth()]} ${kmn(d.getFullYear())}`;return d.toLocaleDateString(LANG==='zh'?'zh-CN':'en-GB',{day:'numeric',month:'short',year:'numeric'})}catch(_){return ''}};
+const NCAT={news:['ដំណឹង','#e3be63'],books:['សៀវភៅ','#e3be63'],pre:['កក់មុន','#ea7f55'],trans:['សៀវភៅបកប្រែ','#5fc59a'],audio:['សៀវភៅសំឡេង','#7aa7ff']};
+let annF='all';
+function annFeed(){
+  const f=[];
+  for(const a of ANN.list){const k=AKIND[a.kind]||AKIND.info;f.push({cat:'news',lab:k[0],col:k[1],t:esc(a.title),p:a.body?esc(a.body):'',at:a.created_at,more:annLink(a,'annl')})}
+  if(ANN.ready){
+    for(const k of [...SHOP,...PRE,...TRANS]){const b=items[k];if(!b||!b.at)continue;const c=TRANS.includes(k)?'trans':PRE.includes(k)?'pre':'books';
+      f.push({cat:c,t:b.t,p:b.hook||'',at:b.at,img:b.cover||`img/${b.img}.jpg`,act:`data-info="${k}"`})}
+    eps.forEach((e,i)=>{if(e.at)f.push({cat:'audio',t:e.t,p:e.d||'',at:e.at,img:e.img||'img/logo-sm.png',act:`data-annep="${i}"`})});
+  }
+  return f.sort((a,b)=>+new Date(b.at)-+new Date(a.at)).slice(0,40);
+}
 function annDraw(){
-  const L=ANN.list,unread=L.filter(a=>+new Date(a.created_at)>ANN.seen).length,dot=$('#bellDot');
+  const F=annFeed(),unread=F.filter(a=>+new Date(a.at)>ANN.seen).length,dot=$('#bellDot');
   dot.hidden=!unread;dot.textContent=unread>9?'9+':unread;$('#bellBtn').setAttribute('aria-label',unread?`ការជូនដំណឹង (${unread})`:'ការជូនដំណឹង');
-  $('#annList').innerHTML=L.length?L.map(a=>{const k=AKIND[a.kind]||AKIND.info,nw=+new Date(a.created_at)>ANN.seen;
-    return `<article class="anni${nw?' unread':''}" style="--kc:${k[1]}"><div class="annm"><span class="annk">${k[0]}</span><time>${annDate(a.created_at)}</time></div><h4>${esc(a.title)}</h4>${a.body?`<p>${esc(a.body)}</p>`:''}${annLink(a,'annl')}</article>`}).join('')
+  document.querySelectorAll('#annF [data-af]').forEach(b=>{const n=b.dataset.af==='all'?F.length:F.filter(x=>x.cat===b.dataset.af).length;b.setAttribute('aria-pressed',b.dataset.af===annF);b.hidden=b.dataset.af!=='all'&&!n});
+  const L=F.filter(x=>annF==='all'||x.cat===annF);
+  $('#annList').innerHTML=L.length?L.map(x=>{const c=NCAT[x.cat],lab=x.lab||c[0],col=x.col||c[1],nw=+new Date(x.at)>ANN.seen;
+    const inner=`<div class="annm"><span class="annk">${lab}</span><time>${annDate(x.at)}</time></div><h4>${x.t}</h4>${x.p?`<p>${x.p}</p>`:''}`;
+    return x.act?`<button type="button" class="anni annb${nw?' unread':''}" style="--kc:${col}" ${x.act}><img class="annimg" src="${x.img}" alt="" loading="lazy"><span class="annt">${inner}</span></button>`
+      :`<article class="anni${nw?' unread':''}" style="--kc:${col}">${inner}${x.more||''}</article>`}).join('')
     :'<p class="annempty">មិនទាន់មានដំណឹងថ្មីទេ</p>';
-  const pin=L.find(a=>a.pinned&&!ANN.x.includes(a.id)),bar=$('#annBar');
+  const pin=ANN.list.find(a=>a.pinned&&!ANN.x.includes(a.id)),bar=$('#annBar');
   if(pin){const k=AKIND[pin.kind]||AKIND.info;bar.style.setProperty('--kc',k[1]);bar.dataset.id=pin.id;
     $('#annBarIn').innerHTML=`<span class="annk">${k[0]}</span><b>${esc(pin.title)}</b>${annLink(pin,'annbl')}`;bar.hidden=false}else bar.hidden=true;
 }
 function annOpen(){const p=$('#annP');p.hidden=false;requestAnimationFrame(()=>p.classList.add('on'));$('#bellBtn').setAttribute('aria-expanded','true');
-  const top=ANN.list.reduce((m,a)=>Math.max(m,+new Date(a.created_at)),0);
+  const top=annFeed().reduce((m,a)=>Math.max(m,+new Date(a.at)),0);
   setTimeout(()=>{if(top>ANN.seen){ANN.seen=top;try{localStorage.setItem('smer-ann-seen',top)}catch(_){}$('#bellDot').hidden=true}},1200)}
 function annClose(){const p=$('#annP');if(p.hidden)return;p.classList.remove('on');$('#bellBtn').setAttribute('aria-expanded','false');setTimeout(()=>{if(!p.classList.contains('on')){p.hidden=true;annDraw()}},220)}
 $('#bellBtn').onclick=e=>{e.stopPropagation();$('#annP').hidden?annOpen():annClose()};
 $('#annX').onclick=annClose;
-document.addEventListener('click',e=>{if(!$('#annP').hidden&&!e.target.closest('#annP,#bellBtn'))annClose();if(e.target.closest('#annP a[href^="#"]'))annClose()});
+document.addEventListener('click',e=>{if(!$('#annP').hidden&&!e.target.closest('#annP,#bellBtn'))annClose();if(e.target.closest('#annP a[href^="#"],#annP [data-info]'))annClose();
+  const f=e.target.closest('#annF [data-af]');if(f){annF=f.dataset.af;annDraw();return}
+  const ep=e.target.closest('#annP [data-annep]');if(ep){const i=+ep.dataset.annep;annClose();if(i!==cur){queue=allIdx();load(i,true)}openNP()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')annClose()});
 $('#annBarX').onclick=()=>{const id=$('#annBar').dataset.id;ANN.x.push(id);try{localStorage.setItem('smer-ann-x',JSON.stringify(ANN.x.slice(-30)))}catch(_){}$('#annBar').hidden=true};
 fetch(`${SB}/rest/v1/announcements?select=id,title,body,kind,link,link_label,pinned,created_at&order=created_at.desc&limit=20`,{headers:{apikey:SK}})
