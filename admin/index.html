@@ -280,7 +280,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const usd=n=>'$'+(+n%1?(+n).toFixed(2):+n);
 const fmt=s=>s?Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'):'–';
-const CATS=[['mot','លើកទឹកចិត្ត'],['dhamma','ព្រះធម៌'],['story','រឿងនិទានអប់រំ'],['fun','កំប្លែង'],['love','ស្នេហា'],['habit','ផ្លាស់ប្តូរទម្លាប់អាក្រក់']];
+const CATS=[['mot','លើកទឹកចិត្ត'],['mind','ដាស់ថាមពលចិត្ត'],['dhamma','ព្រះធម៌'],['story','រឿងនិទានអប់រំ'],['fun','កំប្លែង'],['love','ស្នេហា'],['habit','ផ្លាស់ប្តូរទម្លាប់អាក្រក់']];
 const CATN=Object.fromEntries(CATS);
 const STATUS={instock:'មានស្តុក',preorder:'កក់មុន',soldout:'អស់ស្តុក'};
 const views=['vLogin','vDenied','vReset','vApp'];

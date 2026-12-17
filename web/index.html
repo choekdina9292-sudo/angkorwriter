@@ -761,7 +761,7 @@ const items={
  prebundle:{t:'Pre-order ទាំង ២ ក្បាល (រួមទាំងដឹក)',p:20,n:2,img:'kol-kar-duk-noam',free:1,pre:1}
 };
 /* Audio episodes. To add a real recording: put the MP3 in an "audio" folder beside index.html and set src:'audio/file.mp3' and s: its length in seconds. */
-const CATS=[{k:'all',t:'ទាំងអស់'},{k:'mot',t:'លើកទឹកចិត្ត',c:'#e3be63'},{k:'dhamma',t:'ព្រះធម៌',c:'#f0a35e'},{k:'story',t:'រឿងនិទានអប់រំ',c:'#7cc4a4'},{k:'fun',t:'កំប្លែង',c:'#f7d24a'},{k:'love',t:'ស្នេហា',c:'#f27c9a'},{k:'habit',t:'ផ្លាស់ប្តូរទម្លាប់អាក្រក់',c:'#7fb2f0'}];
+const CATS=[{k:'all',t:'ទាំងអស់'},{k:'mot',t:'លើកទឹកចិត្ត',c:'#e3be63'},{k:'mind',t:'ដាស់ថាមពលចិត្ត',c:'#b48cf2'},{k:'dhamma',t:'ព្រះធម៌',c:'#f0a35e'},{k:'story',t:'រឿងនិទានអប់រំ',c:'#7cc4a4'},{k:'fun',t:'កំប្លែង',c:'#f7d24a'},{k:'love',t:'ស្នេហា',c:'#f27c9a'},{k:'habit',t:'ផ្លាស់ប្តូរទម្លាប់អាក្រក់',c:'#7fb2f0'}];
 const eps=[
  {c:'mot',t:'ថាមពលចិត្ត៖ ជំហានដំបូងឆ្ពោះទៅរកភាពជោគជ័យ',d:'ស្គាល់កម្លាំងក្នុងខ្លួន ហើយចាប់ផ្តើមដើរលើផ្លូវរបស់អ្នក។',s:1490},
  {c:'mot',t:'កុំខ្លាចការបរាជ័យ',d:'គ្មានភាពជោគជ័យណា ដែលមិនធ្លាប់ឆ្លងកាត់ការដួលនោះទេ។',s:215},
@@ -1206,7 +1206,7 @@ Promise.all([sbGet('books?select=*&published=eq.true&order=sort.asc,created_at.a
   render();
 }).catch(()=>{}).then(()=>{apReady();ANN.ready=true;annDraw()});
 /* ===== Announcements (🔔) — written in the Admin ===== */
-Object.assign(I18N,{"ទាំងអស់":["All","全部"],"ការជូនដំណឹង":["Notifications","通知"],"ថ្មី":["New","新"],"ប្រូម៉ូសិន":["Promotion","优惠"],"ដំណឹង":["News","消息"],"មើលបន្ថែម ›":["Learn more ›","了解更多 ›"],"អានឥឡូវ ›":["Read now ›","立即阅读 ›"],"មិនទាន់មានដំណឹងថ្មីទេ":["No news yet","暂无消息"]});
+Object.assign(I18N,{"ដាស់ថាមពលចិត្ត":["Awaken your inner power","唤醒心灵力量"],"ទាំងអស់":["All","全部"],"ការជូនដំណឹង":["Notifications","通知"],"ថ្មី":["New","新"],"ប្រូម៉ូសិន":["Promotion","优惠"],"ដំណឹង":["News","消息"],"មើលបន្ថែម ›":["Learn more ›","了解更多 ›"],"អានឥឡូវ ›":["Read now ›","立即阅读 ›"],"មិនទាន់មានដំណឹងថ្មីទេ":["No news yet","暂无消息"]});
 const ANN={list:[],seen:0,x:[]};
 try{ANN.seen=+localStorage.getItem('smer-ann-seen')||0;ANN.x=JSON.parse(localStorage.getItem('smer-ann-x')||'[]')}catch(_){}
 ANN.read=new Set();try{for(const k of JSON.parse(localStorage.getItem('smer-ann-read')||'[]'))ANN.read.add(k)}catch(_){}
