@@ -92,6 +92,15 @@ textarea{resize:vertical;line-height:1.7}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--deep);cursor:pointer;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
+.nM.hot{background:#ea7f55!important;color:#2a0f04!important}
+.cmfl{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.cmfl button{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font:600 14px "Kantumruy Pro",sans-serif;cursor:pointer}.cmfl button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#2a1d05}.cmfl span{opacity:.75}
+.cmrow2{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 4px;border-top:1px solid var(--line)}.cmrow2.pend{background:color-mix(in srgb,#ea7f55 7%,transparent);border-radius:12px;padding:14px 10px}.cmrow2.off{opacity:.55}
+.cmav2{width:42px;height:42px;border-radius:50%;background:var(--gold);color:#2a1d05;display:grid;place-items:center;font-weight:700}
+.cmchip{font-size:11.5px;font-weight:700;border:1px solid var(--c);color:var(--c);border-radius:999px;padding:0 8px}
+.cmstar{color:var(--gold)}.cmbody{margin:6px 0 0;white-space:pre-line;overflow-wrap:anywhere}
+.cmrep{margin-top:8px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 12%,transparent);font-size:14px}.cmrep b{color:var(--gold2)}
+.cmrf{display:grid;gap:8px;margin-top:8px}.cmact{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:320px}.btn.ok{background:#5fc59a;border-color:#5fc59a;color:#08281b}
+@media(max-width:700px){.cmrow2{grid-template-columns:42px minmax(0,1fr)}.cmact{grid-column:1/-1;justify-content:flex-start;max-width:none}}
 .sthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.sthead h3{margin:0;font-size:17px;color:var(--gold2)}
 .stgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.stgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stc{background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:2px}
@@ -149,6 +158,7 @@ textarea{resize:vertical;line-height:1.7}
     <button role="tab" aria-selected="false" data-tab="eps">សៀវភៅសំឡេង<span id="nE">0</span></button>
     <button role="tab" aria-selected="false" data-tab="codes">កូដអាន<span id="nC">0</span></button>
     <button role="tab" aria-selected="false" data-tab="ann">ដំណឹង<span id="nA">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="cm">មតិ<span id="nM" class="nM">0</span></button>
     <button role="tab" aria-selected="false" data-tab="stats">ស្ថិតិ</button>
   </nav>
   <main class="panel">
@@ -181,6 +191,11 @@ textarea{resize:vertical;line-height:1.7}
         <div class="aact"><button class="btn" type="submit" id="aSave">ផ្សាយដំណឹង</button><button class="btn ghost" type="button" id="aCancel" hidden>បោះបង់ការកែ</button><p class="msg" id="aMsg" role="status"></p></div>
       </form>
       <div id="annRows"></div>
+    </section>
+    <section class="box hide" id="pCm">
+      <div class="cmfl" id="cmFl" role="group" aria-label="តម្រង"></div>
+      <div id="cmRows"><p class="note">កំពុងផ្ទុក...</p></div>
+      <p class="note" style="margin-top:12px;font-size:13px">មតិថ្មីនីមួយៗត្រូវរង់ចាំការអនុញ្ញាតរបស់អ្នក ទើបបង្ហាញលើគេហទំព័រ។ លេខទូរស័ព្ទមើលឃើញតែនៅទីនេះ — គេហទំព័របង្ហាញតែឈ្មោះ។</p>
     </section>
     <section class="box hide" id="pStats">
       <div class="sthead"><h3>អ្នកចូលមើល និងការដំឡើង App</h3><button class="btn ghost sm2" type="button" id="stRefresh">↻ ធ្វើបច្ចុប្បន្នភាព</button></div>
@@ -342,8 +357,35 @@ async function route(){
 async function loadAll(){
   const [b,e]=await Promise.all([sb.from('books').select('*').order('sort').order('created_at'),sb.from('episodes').select('*').order('sort').order('created_at',{ascending:false})]);
   if(b.error||e.error)return toast(ERR(b.error||e.error));
-  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();loadCodes();loadAnn();
+  BOOKS=b.data;EPS=e.data;drawBooks();drawEps();loadCodes();loadAnn();loadCm();
 }
+/* reader & listener comments */
+let CMS=[],cmF='pending',cmReply=null;
+const CST={pending:['រង់ចាំ','#ea7f55'],shown:['កំពុងបង្ហាញ','#5fc59a'],hidden:['បានលាក់','#8a94a6']};
+async function loadCm(){const {data,error}=await sb.rpc('admin_comments');if(error){$('#cmRows').innerHTML=`<p class="msg err">${esc(ERR(error))}</p>`;return}CMS=data||[];drawCm()}
+function cmTarget(c){if(c.target_type==='book'){const b=BOOKS.find(x=>x.slug===c.target_id);return 'សៀវភៅ «'+(b?b.title:c.target_id)+'»'}const e=EPS.find(x=>x.id===c.target_id);return 'សំឡេង «'+(e?e.title:'?')+'»'+(c.at_sec!=null?' @'+Math.floor(c.at_sec/60)+':'+String(c.at_sec%60).padStart(2,'0'):'')}
+function drawCm(){
+  const n=k=>CMS.filter(c=>c.status===k).length,p=n('pending');$('#nM').textContent=p;$('#nM').classList.toggle('hot',p>0);
+  $('#cmFl').innerHTML=[['pending','រង់ចាំពិនិត្យ'],['shown','កំពុងបង្ហាញ'],['hidden','បានលាក់'],['all','ទាំងអស់']].map(([k,t])=>`<button type="button" data-cmf="${k}" aria-pressed="${cmF===k}">${t} <span>${k==='all'?CMS.length:n(k)}</span></button>`).join('');
+  const L=CMS.filter(c=>cmF==='all'||c.status===cmF);
+  $('#cmRows').innerHTML=L.length?L.map(c=>{const s=CST[c.status];return `<div class="cmrow2${c.status==='pending'?' pend':''}${c.status==='hidden'?' off':''}">
+    <div class="cmav2">${esc(c.name.slice(0,1))}</div>
+    <div class="cmmain"><div class="t1">${esc(c.name)} <span class="t2">· ${esc(c.phone||'គ្មានលេខ')} · ${new Date(c.created_at).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span> <span class="cmchip" style="--c:${s[1]}">${s[0]}</span></div>
+      <div class="t2">${esc(cmTarget(c))}${c.rating?' <span class="cmstar">'+'★'.repeat(c.rating)+'☆'.repeat(5-c.rating)+'</span>':''}${c.likes?' · ♥ '+c.likes:''}</div>
+      <p class="cmbody">${esc(c.body)}</p>
+      ${c.reply&&cmReply!==c.id?`<div class="cmrep"><b>ការឆ្លើយតបរបស់អ្នក៖</b> ${esc(c.reply)}</div>`:''}
+      ${cmReply===c.id?`<form class="cmrf" data-cmrf="${c.id}"><textarea rows="2" maxlength="1000" placeholder="សរសេរការឆ្លើយតប..." aria-label="ការឆ្លើយតប">${esc(c.reply||'')}</textarea><div><button class="btn" type="submit">ផ្ញើ និងបង្ហាញ</button> <button class="btn ghost" type="button" data-cmx>បោះបង់</button></div></form>`:''}</div>
+    <div class="cmact">${c.status!=='shown'?`<button class="btn sm2 ok" type="button" data-cms="${c.id}" data-v="shown">✓ អនុញ្ញាត</button>`:''}<button class="btn ghost sm2" type="button" data-cmr="${c.id}">ឆ្លើយតប</button><button class="btn ghost sm2" type="button" data-cms="${c.id}" data-v="${c.status==='hidden'?'pending':'hidden'}">${c.status==='hidden'?'បង្ហាញវិញ':'លាក់'}</button><button class="ibtn" type="button" data-cmd="${c.id}" aria-label="លុប">${delIc}</button></div></div>`}).join(''):'<p class="note">មិនមានមតិក្នុងផ្នែកនេះទេ</p>';
+}
+document.addEventListener('click',async e=>{
+  const f=e.target.closest('[data-cmf]');if(f){cmF=f.dataset.cmf;drawCm();return}
+  const s=e.target.closest('[data-cms]');if(s){const {error}=await sb.from('comments').update({status:s.dataset.v}).eq('id',s.dataset.cms);if(error)return toast(ERR(error));toast(s.dataset.v==='shown'?'បានអនុញ្ញាត — បង្ហាញលើគេហទំព័រហើយ':'បានរក្សាទុក');loadCm();return}
+  const r=e.target.closest('[data-cmr]');if(r){cmReply=cmReply===r.dataset.cmr?null:r.dataset.cmr;drawCm();const t=document.querySelector('.cmrf textarea');if(t)t.focus();return}
+  if(e.target.closest('[data-cmx]')){cmReply=null;drawCm();return}
+  const d=e.target.closest('[data-cmd]');if(d){if(!confirm('លុបមតិនេះជាអចិន្ត្រៃយ៍?'))return;const {error}=await sb.from('comments').delete().eq('id',d.dataset.cmd);if(error)return toast(ERR(error));loadCm()}
+});
+document.addEventListener('submit',async e=>{const f=e.target.closest('[data-cmrf]');if(!f)return;e.preventDefault();const v=f.querySelector('textarea').value.trim();
+  const {error}=await sb.from('comments').update({reply:v||null,replied_at:v?new Date().toISOString():null,status:'shown'}).eq('id',f.dataset.cmrf);if(error)return toast(ERR(error));cmReply=null;toast('បានឆ្លើយតប និងបង្ហាញ');loadCm()});
 /* visitor & install stats */
 const kmN=n=>Number(n||0).toLocaleString('en-US').replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
 async function loadStats(){
@@ -526,7 +568,7 @@ $('#addBook').onclick=()=>editBook(null);$('#addEp').onclick=()=>editEp(null);
 /* list actions */
 let player=null;
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');$('#pAnn').classList.toggle('hide',t.dataset.tab!=='ann');$('#pStats').classList.toggle('hide',t.dataset.tab!=='stats');if(t.dataset.tab==='stats')loadStats();if(t.dataset.tab==='codes')loadCodes();if(t.dataset.tab==='ann')loadAnn();return}
+  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');$('#pAnn').classList.toggle('hide',t.dataset.tab!=='ann');$('#pStats').classList.toggle('hide',t.dataset.tab!=='stats');$('#pCm').classList.toggle('hide',t.dataset.tab!=='cm');if(t.dataset.tab==='cm')loadCm();if(t.dataset.tab==='stats')loadStats();if(t.dataset.tab==='codes')loadCodes();if(t.dataset.tab==='ann')loadAnn();return}
   const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;drawEps();return}
   const ed=e.target.closest('[data-edit]');if(ed){const id=ed.dataset.id;ed.dataset.edit==='book'?editBook(BOOKS.find(x=>x.id===id)):editEp(EPS.find(x=>x.id===id));return}
   const pl=e.target.closest('[data-play]');if(pl){if(!player)player=new Audio();if(player.src===pl.dataset.play&&!player.paused){player.pause();return}player.src=pl.dataset.play;player.play().catch(()=>toast('មិនអាចចាក់បាន'));return}
