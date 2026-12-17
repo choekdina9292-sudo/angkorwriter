@@ -7,17 +7,17 @@
 <title>ស្មេរអង្គរ Admin</title>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a calm back-office for one author
    IDEA the bookshop's stock ledger: rows of books and recordings, each with its state at a glance
    PICTURE the list itself, covers as thumbnails, published switches down the right edge
    COLOUR brand navy ground, gold for actions, green/grey state chips, red only for delete
-   TYPE Kantumruy Pro throughout
+   TYPE Google Sans throughout
    LAYOUT top bar, two tabs, list; editor slides in from the right; phone: list stacks, editor full screen */
 :root{color-scheme:dark;--bg:#0b1a2e;--card:#11243d;--deep:#071222;--ink:#f4ecdc;--mute:#aeb6c6;--gold:#e3be63;--gold2:#f7df9c;--line:rgba(227,190,99,.22);--ok:#5fc59a;--bad:#ef6b5e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Kantumruy Pro",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Google Sans",system-ui,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--gold);background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
 .btn.ghost{background:transparent;color:var(--gold2)}
@@ -92,6 +92,15 @@ textarea{resize:vertical;line-height:1.7}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--deep);cursor:pointer;font-size:14px}
 .chips button[aria-pressed=true]{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
+.sthead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.sthead h3{margin:0;font-size:17px;color:var(--gold2)}
+.stgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:700px){.stgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stc{background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:2px}
+.stc b{font-size:30px;line-height:1.2;color:var(--ink)}.stc span{font-weight:600}.stc small{color:var(--mute);font-size:12.5px}
+.stc.hi{border-color:var(--gold)}.stc.hi b{color:var(--gold2)}.stc.app b{color:#5fc59a}
+.sth4{margin:18px 0 8px;font-size:15px}.stchart{background:var(--deep);border:1px solid var(--line);border-radius:16px;padding:14px 12px 8px}
+.stchart svg{display:block;width:100%;height:auto;color:var(--ink);font:11px "Google Sans",sans-serif;fill:var(--mute)}
+.stleg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}.stleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stnote{margin-top:12px;font-size:13px;line-height:1.7}
 .aform{display:grid;gap:4px;padding-bottom:16px;margin-bottom:8px;border-bottom:1px solid var(--line)}.aform h3{margin:0 0 6px;font-size:17px;color:var(--gold2)}
 .agrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}@media(max-width:700px){.agrid{grid-template-columns:1fr}}
 .chk{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--gold)}
@@ -140,6 +149,7 @@ textarea{resize:vertical;line-height:1.7}
     <button role="tab" aria-selected="false" data-tab="eps">សៀវភៅសំឡេង<span id="nE">0</span></button>
     <button role="tab" aria-selected="false" data-tab="codes">កូដអាន<span id="nC">0</span></button>
     <button role="tab" aria-selected="false" data-tab="ann">ដំណឹង<span id="nA">0</span></button>
+    <button role="tab" aria-selected="false" data-tab="stats">ស្ថិតិ</button>
   </nav>
   <main class="panel">
     <section class="box" id="pBooks">
@@ -171,6 +181,13 @@ textarea{resize:vertical;line-height:1.7}
         <div class="aact"><button class="btn" type="submit" id="aSave">ផ្សាយដំណឹង</button><button class="btn ghost" type="button" id="aCancel" hidden>បោះបង់ការកែ</button><p class="msg" id="aMsg" role="status"></p></div>
       </form>
       <div id="annRows"></div>
+    </section>
+    <section class="box hide" id="pStats">
+      <div class="sthead"><h3>អ្នកចូលមើល និងការដំឡើង App</h3><button class="btn ghost sm2" type="button" id="stRefresh">↻ ធ្វើបច្ចុប្បន្នភាព</button></div>
+      <div class="stgrid" id="stCards"><p class="note">កំពុងផ្ទុក...</p></div>
+      <h4 class="sth4">អ្នកចូលមើលក្នុង ៣០ ថ្ងៃចុងក្រោយ</h4>
+      <div class="stchart" id="stChart"></div>
+      <p class="note stnote">រាប់តាមឧបករណ៍៖ ទូរស័ព្ទ ឬកុំព្យូទ័រមួយ = អ្នកចូលមើលម្នាក់ក្នុងមួយថ្ងៃ (ចូលច្រើនដងក៏រាប់តែម្តង)។ «បានដំឡើង App» រាប់ពេលដំឡើងលើ Android/កុំព្យូទ័រ និងពេលបើក App ពី Home Screen លើ iPhone/iPad។ មិនរក្សាទុកព័ត៌មានផ្ទាល់ខ្លួនអ្វីទាំងអស់។</p>
     </section>
   </main>
 </div>
@@ -327,6 +344,19 @@ async function loadAll(){
   if(b.error||e.error)return toast(ERR(b.error||e.error));
   BOOKS=b.data;EPS=e.data;drawBooks();drawEps();loadCodes();loadAnn();
 }
+/* visitor & install stats */
+const kmN=n=>Number(n||0).toLocaleString('en-US').replace(/\d/g,d=>'០១២៣៤៥៦៧៨៩'[d]);
+async function loadStats(){
+  const {data:s,error}=await sb.rpc('admin_stats');
+  if(error){$('#stCards').innerHTML=`<p class="msg err">${esc(ERR(error))}</p>`;return}
+  const card=(n,l,sub,cls='')=>`<div class="stc ${cls}"><b>${kmN(n)}</b><span>${l}</span>${sub?`<small>${sub}</small>`:''}</div>`;
+  $('#stCards').innerHTML=card(s.today,'អ្នកចូលមើលថ្ងៃនេះ','ម្សិលមិញ '+kmN(s.yesterday),'hi')+card(s.d7,'៧ ថ្ងៃចុងក្រោយ')+card(s.d30,'៣០ ថ្ងៃចុងក្រោយ',kmN(s.views30)+' ដងចូលមើល')+card(s.total,'អ្នកចូលមើលសរុប','ចាប់តាំងពីចាប់ផ្តើមរាប់')+card(s.installs,'បានដំឡើង App','៣០ ថ្ងៃ៖ +'+kmN(s.installs30),'app')+card(s.app30,'ប្រើ App ក្នុង ៣០ ថ្ងៃ','ថ្ងៃនេះ '+kmN(s.apptoday),'app');
+  const D=s.daily||[],mx=Math.max(1,...D.map(x=>x.v)),W=600,H=170,bw=W/Math.max(D.length,1);
+  const bars=D.map((x,i)=>{const hv=x.v/mx*(H-24),ha=x.a/mx*(H-24),X=i*bw+2,lab=new Date(x.d+'T00:00:00');
+    return `<g><title>${x.d} · អ្នកចូល ${x.v} · App ${x.a}</title><rect x="${X}" y="${H-hv}" width="${bw-4}" height="${hv}" rx="3" fill="#e3be63"/>${x.a?`<rect x="${X+2}" y="${H-ha}" width="${bw-8}" height="${ha}" rx="2" fill="#5fc59a"/>`:''}${i%5===4||i===D.length-1?`<text x="${X+(bw-4)/2}" y="${H+15}" text-anchor="middle">${lab.getDate()}/${lab.getMonth()+1}</text>`:''}</g>`}).join('');
+  $('#stChart').innerHTML=`<svg viewBox="0 0 ${W} ${H+22}" role="img" aria-label="ក្រាហ្វអ្នកចូលមើល ៣០ ថ្ងៃ"><line x1="0" y1="${H}" x2="${W}" y2="${H}" stroke="currentColor" stroke-opacity=".2"/>${bars}</svg><div class="stleg"><span><i style="background:#e3be63"></i>អ្នកចូលមើល</span><span><i style="background:#5fc59a"></i>បើកពី App</span><span>ខ្ពស់បំផុត៖ ${kmN(mx)} នាក់/ថ្ងៃ</span></div>`;
+}
+$('#stRefresh').onclick=loadStats;
 /* announcements (🔔 on the website) */
 let ANNS=[],annEdit=null;
 const AK={new:'ថ្មី',promo:'ប្រូម៉ូសិន',info:'ដំណឹង'};
@@ -496,7 +526,7 @@ $('#addBook').onclick=()=>editBook(null);$('#addEp').onclick=()=>editEp(null);
 /* list actions */
 let player=null;
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');$('#pAnn').classList.toggle('hide',t.dataset.tab!=='ann');if(t.dataset.tab==='codes')loadCodes();if(t.dataset.tab==='ann')loadAnn();return}
+  const t=e.target.closest('[data-tab]');if(t){document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===t));$('#pBooks').classList.toggle('hide',t.dataset.tab!=='books');$('#pEps').classList.toggle('hide',t.dataset.tab!=='eps');$('#pCodes').classList.toggle('hide',t.dataset.tab!=='codes');$('#pAnn').classList.toggle('hide',t.dataset.tab!=='ann');$('#pStats').classList.toggle('hide',t.dataset.tab!=='stats');if(t.dataset.tab==='stats')loadStats();if(t.dataset.tab==='codes')loadCodes();if(t.dataset.tab==='ann')loadAnn();return}
   const c=e.target.closest('[data-cat]');if(c){cat=c.dataset.cat;drawEps();return}
   const ed=e.target.closest('[data-edit]');if(ed){const id=ed.dataset.id;ed.dataset.edit==='book'?editBook(BOOKS.find(x=>x.id===id)):editEp(EPS.find(x=>x.id===id));return}
   const pl=e.target.closest('[data-play]');if(pl){if(!player)player=new Audio();if(player.src===pl.dataset.play&&!player.paused){player.pause();return}player.src=pl.dataset.play;player.play().catch(()=>toast('មិនអាចចាក់បាន'));return}
